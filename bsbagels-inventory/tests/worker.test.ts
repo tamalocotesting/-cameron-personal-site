@@ -160,6 +160,30 @@ describe('first-time setup and sign-in', () => {
     expect((await t.call('POST', '/api/staff/pin', { token: counter.token, body: { staffId: t.manager.id, pin: '2222' } })).status).toBe(403);
     expect((await t.call('POST', '/api/login', { device: t.manager.device, body: { staffId: counter.id, pin: '2222' } })).status).toBe(200);
   });
+
+  it('a manager who forgot their PIN can reset it with the setup key (and only a manager)', async () => {
+    const t = await setupStore();
+    const counter = await t.addStaff('Casey', 'counter', '1111');
+    const dev = t.manager.device;
+    // Locked out after 5 wrong PINs — the setup key still works and unlocks
+    for (let i = 0; i < 5; i++) await t.call('POST', '/api/login', { device: dev, body: { staffId: t.manager.id, pin: '0000' } });
+    expect((await t.call('POST', '/api/login', { device: dev, body: { staffId: t.manager.id, pin: '4321' } })).status).toBe(429);
+    expect((await t.call('POST', '/api/pin/recover', { body: { staffId: t.manager.id, setupKey: 'test-setup-key', pin: '5555' } })).status).toBe(401); // needs a set-up phone
+    expect((await t.call('POST', '/api/pin/recover', { device: dev, body: { staffId: t.manager.id, setupKey: 'wrong', pin: '5555' } })).status).toBe(403);
+    expect((await t.call('POST', '/api/pin/recover', { device: dev, body: { staffId: counter.id, setupKey: 'test-setup-key', pin: '5555' } })).status).toBe(403);
+    expect((await t.call('POST', '/api/pin/recover', { device: dev, body: { staffId: t.manager.id, setupKey: 'test-setup-key', pin: '5555' } })).status).toBe(200);
+    expect((await t.call('POST', '/api/login', { device: dev, body: { staffId: t.manager.id, pin: '5555' } })).status).toBe(200);
+    const log = await t.DB.prepare("SELECT summary FROM changes WHERE action = 'pin' ORDER BY seq DESC LIMIT 1").first<{ summary: string }>();
+    expect(log?.summary).toBe('Reset their own PIN with the setup key');
+  });
+
+  it('stops guessing the setup key after 5 wrong tries', async () => {
+    const t = await setupStore();
+    for (let i = 0; i < 5; i++) {
+      expect((await t.call('POST', '/api/pin/recover', { device: t.manager.device, body: { staffId: t.manager.id, setupKey: `guess${i}`, pin: '5555' } })).status).toBe(403);
+    }
+    expect((await t.call('POST', '/api/pin/recover', { device: t.manager.device, body: { staffId: t.manager.id, setupKey: 'test-setup-key', pin: '5555' } })).status).toBe(429);
+  });
 });
 
 describe('sync', () => {

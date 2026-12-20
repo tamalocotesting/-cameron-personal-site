@@ -33,6 +33,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   if (req.mode === 'navigate') {
+    // Plain pages like /staff-guide.html aren't the app: never save them as the app's offline copy.
+    if (/\.[a-z0-9]+$/i.test(url.pathname) && url.pathname !== '/index.html') return;
     // Fresh app when online (with a short wait), the saved copy when not.
     event.respondWith(
       Promise.race([

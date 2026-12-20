@@ -32,3 +32,7 @@ crons = ["0 8 * * *"]
 
 [observability]
 enabled = true
+
+# Your web address. Once bsbagelskitchen.com shows "Active" in Cloudflare,
+# remove the # at the start of the next line and deploy again (DEPLOY.md, step 8).
+# routes = [{ pattern = "inventory.bsbagelskitchen.com", custom_domain = true }]

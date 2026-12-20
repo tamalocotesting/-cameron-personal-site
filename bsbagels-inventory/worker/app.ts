@@ -362,6 +362,42 @@ app.post('/api/login', requireDevice, async (c) => {
   return c.json({ sessionToken: await sessionToken(c, staff!.id, c.get('deviceId'), c.get('deviceLoc')), staff: publicStaff(staff!), locationId: c.get('deviceLoc') });
 });
 
+/**
+ * Forgot PIN, for managers: the server's SETUP_KEY (from deploying) lets a
+ * manager set a new PIN on a registered phone, so the store can't get locked
+ * out when the only manager forgets theirs. Wrong keys are rate-limited.
+ */
+app.post('/api/pin/recover', requireDevice, async (c) => {
+  const b = await body<{ staffId: string; setupKey: string; pin: string }>(c);
+  const db = c.env.DB;
+  if (!c.env.SETUP_KEY) fail(503, 'The server’s SETUP_KEY isn’t set. See docs/DEPLOY.md.', 'not-configured');
+  const ip = c.req.header('cf-connecting-ip') ?? 'local';
+  const failKey = `regfail:pin:${ip}`; // "regfail:" keys are left out of backups
+  const failRaw = await getSetting(db, failKey);
+  const failState = failRaw ? (JSON.parse(failRaw) as { n: number; until: number }) : { n: 0, until: 0 };
+  if (failState.until > Date.now()) fail(429, 'Too many wrong setup keys. Wait 15 minutes and try again.');
+  const staff = await getRecord<Staff>(db, String(b.staffId ?? ''));
+  if (!staff || !staff.active || !canUseLocation(staff, c.get('deviceLoc'))) fail(403, 'That person can’t sign in here.');
+  if (staff!.role !== 'manager') fail(403, 'Only managers can reset their PIN this way. Ask a manager to set a new PIN for you.');
+  if (!isValidPin(b.pin)) fail(400, 'PINs are exactly 4 digits.');
+  if (!b.setupKey || !safeEqual(String(b.setupKey).trim(), c.env.SETUP_KEY!.trim())) {
+    const n = failState.n + 1;
+    await setSetting(db, failKey, JSON.stringify({ n: n >= MAX_PIN_FAILS ? 0 : n, until: n >= MAX_PIN_FAILS ? Date.now() + 15 * 60_000 : 0 })).run();
+    fail(403, 'That setup key isn’t right. It’s the SETUP_KEY chosen when the app was put online.');
+  }
+  if (failRaw) await db.prepare('DELETE FROM settings WHERE key = ?').bind(failKey).run();
+  const salt = randomHex(16);
+  await db.batch([
+    db
+      .prepare('INSERT INTO auth_staff (staff_id, pin_hash, pin_salt, failed, locked_until) VALUES (?, ?, ?, 0, NULL) ON CONFLICT(staff_id) DO UPDATE SET pin_hash = excluded.pin_hash, pin_salt = excluded.pin_salt, failed = 0, locked_until = NULL')
+      .bind(staff!.id, await hashPin(b.pin, salt), salt),
+    db
+      .prepare("INSERT INTO changes (mutation_id, record_id, record_type, location_id, staff_id, device_id, action, summary, server_at) VALUES (?, ?, 'staff', NULL, ?, ?, 'pin', ?, ?)")
+      .bind(`pin_${randomHex(8)}`, staff!.id, staff!.id, c.get('deviceId'), 'Reset their own PIN with the setup key', new Date().toISOString()),
+  ]);
+  return c.json({ ok: true });
+});
+
 // ---------- everything below needs a signed-in person ----------
 
 const authed = new Hono<{ Bindings: Env; Variables: Vars }>();

@@ -6,7 +6,7 @@ import { DEFAULT_LOCATION_SETTINGS, ROLE_LABEL } from '../../shared/types';
 import { Keypad, PinDots } from '../components/Keypad';
 import { ask, Badge, Banner, Group, Switch, TextField } from '../components/ui';
 import { api, ApiError, getAuth, setAuth, type StaffInfo } from '../lib/api';
-import { getEpoch, hasAnyPending, setEpoch, sync, wipeLocal } from '../lib/store';
+import { getEpoch, hasAnyPending, setEpoch, sync, toast, wipeLocal } from '../lib/store';
 
 const TIMEZONES = [
   ['America/Indiana/Indianapolis', 'Indiana (Eastern)'],
@@ -192,6 +192,7 @@ export function SignInScreen() {
   const [pin, setPin] = useState('');
   const [shake, setShake] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   const load = useCallback(async () => {
     setError('');
@@ -241,6 +242,8 @@ export function SignInScreen() {
     [busy, submit, pin],
   );
 
+  if (who && forgot) return <ForgotPin who={who} onDone={() => { setForgot(false); setPin(''); setError(''); }} />;
+
   if (who)
     return (
       <div className="auth">
@@ -256,6 +259,11 @@ export function SignInScreen() {
           </p>
           <Keypad onKey={onKey} decimal={false} />
           {SAMPLE_PINS[who.name] ? <p className="center small muted">Sample person — PIN {SAMPLE_PINS[who.name]}</p> : null}
+          <p className="center" style={{ margin: '14px 0 0' }}>
+            <button className="btn plain small" onClick={() => setForgot(true)}>
+              Forgot PIN?
+            </button>
+          </p>
         </div>
       </div>
     );
@@ -308,6 +316,56 @@ export function SignInScreen() {
             Use a different setup code
           </button>
         </p>
+      </div>
+    </div>
+  );
+}
+
+/** Forgot PIN: counters and owners ask a manager; managers can use the server's setup key. */
+function ForgotPin({ who, onDone }: { who: StaffInfo; onDone: () => void }) {
+  const [key, setKey] = useState('');
+  const [pin, setPin] = useState('');
+  const [pin2, setPin2] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const manager = who.role === 'manager';
+  const submit = async () => {
+    if (pin !== pin2) return setError('The two PINs don’t match.');
+    setBusy(true);
+    setError('');
+    try {
+      await api('/pin/recover', { body: { staffId: who.id, setupKey: key, pin }, device: true });
+      toast('New PIN saved. Sign in with it now.');
+      onDone();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="auth">
+      <div className="auth-box" style={{ maxWidth: 400 }}>
+        <button className="btn plain" style={{ paddingLeft: 0 }} onClick={onDone}>
+          <ChevronLeft size={22} /> Back
+        </button>
+        <h1 style={{ marginTop: 8 }}>Forgot PIN</h1>
+        {manager ? (
+          <>
+            <p className="lead">Another manager can set a new PIN for you in Settings → Staff &amp; PINs. If no other manager can sign in, use the setup key from when the app was put online (docs/DEPLOY.md, step 6).</p>
+            <Group>
+              <TextField label="Setup key" value={key} onChange={setKey} placeholder="Setup key" type="password" maxLength={200} />
+              <TextField label="New PIN" value={pin} onChange={(v) => setPin(v.replace(/\D/g, '').slice(0, 4))} type="password" inputMode="numeric" placeholder="4 digits" />
+              <TextField label="New PIN again" value={pin2} onChange={(v) => setPin2(v.replace(/\D/g, '').slice(0, 4))} type="password" inputMode="numeric" placeholder="4 digits" />
+            </Group>
+            {error ? <Banner tone="red">{error}</Banner> : null}
+            <button className="btn primary block big" disabled={busy || !key.trim() || pin.length !== 4 || pin2.length !== 4} onClick={() => void submit()}>
+              {busy ? 'Saving…' : 'Set new PIN'}
+            </button>
+          </>
+        ) : (
+          <p className="lead">Ask a manager to set a new PIN for you. They can do it from their phone in Settings → Staff &amp; PINs, and you can sign in right after.</p>
+        )}
       </div>
     </div>
   );

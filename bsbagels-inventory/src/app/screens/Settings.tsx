@@ -3,6 +3,7 @@
 
 import {
   Archive,
+  BookOpen,
   ArrowDown,
   ArrowUp,
   Building2,
@@ -82,7 +83,9 @@ async function signOut(forget = false) {
   if (hasAnyPending()) {
     const r = await ask({
       title: 'Some changes haven’t synced yet',
-      message: 'They’re saved on this phone and will still sync the next time anyone signs in here with a connection. If you’re online, wait a moment for “Saved” first.',
+      message: forget
+        ? 'Forgetting this phone now deletes those changes for good. Get a connection and wait for “Saved” first.'
+        : 'They’re saved on this phone and will still sync the next time anyone signs in here with a connection. If you’re online, wait a moment for “Saved” first.',
       confirm: forget ? 'Forget phone anyway' : 'Sign out anyway',
       danger: true,
     });
@@ -152,6 +155,9 @@ function SettingsHome() {
           <Row icon={<KeyRound size={18} />} title="Change my PIN" href="/settings/pin" />
           <Row icon={<UserRound size={18} />} title="Switch person" sub="Back to the “Who’s using this phone?” list" onClick={() => void signOut()} />
           {mgr ? <Row icon={<LogOut size={18} />} iconColor="var(--red)" title="Forget this phone" sub="For a lost or replaced phone, use Phones instead" onClick={() => void signOut(true)} /> : null}
+        </Group>
+        <Group>
+          <Row icon={<BookOpen size={18} />} title="Staff guide" sub="One page on how to count — print it for the walk-in door" onClick={() => window.open('/staff-guide.html', '_blank', 'noopener')} />
         </Group>
         {mgr ? (
           <p className="small muted" style={{ padding: '0 4px' }}>
