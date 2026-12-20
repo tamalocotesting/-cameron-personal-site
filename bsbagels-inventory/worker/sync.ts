@@ -89,6 +89,10 @@ function onlyChanged(current: object | null, incoming: object, allowed: string[]
     delete base[k];
     delete next[k];
   }
+  // "not deleted" and "no value" mean the same whether the field is missing, false or null
+  for (const o of [base, next]) {
+    for (const k of Object.keys(o)) if (o[k] == null || (k === 'deleted' && o[k] === false)) delete o[k];
+  }
   return stableStringify(base) === stableStringify(next);
 }
 
@@ -275,6 +279,12 @@ export async function applyMutations(db: D1Database, session: Session, mutations
 
     let incoming = strip(m.record as unknown as Record<string, unknown>) as unknown as AnyRecord;
     let conflict = false;
+    // Two people marking different areas done at the same moment: keep both.
+    if (incoming.type === 'month' && current && !current.deleted && m.baseVersion !== entry!.version) {
+      const cur = current as MonthRecord;
+      const inc = incoming as MonthRecord;
+      if (cur.status === 'open' && inc.status === 'open') incoming = { ...inc, areasDone: [...new Set([...(cur.areasDone ?? []), ...(inc.areasDone ?? [])])] };
+    }
     if (incoming.type === 'count' && current && !current.deleted) {
       const cur = current as CountLine;
       const inc = incoming as CountLine;

@@ -234,6 +234,26 @@ describe('sync', () => {
   });
 });
 
+describe('areas marked done at the same time', () => {
+  it('keeps both areas when two counters finish together', async () => {
+    const t = await setupStore();
+    const a = await t.addStaff('Alex', 'counter', '1111');
+    const b = await t.addStaff('Blake', 'counter', '2222');
+    const r1 = await t.sync(a.token, [mut(month(t.loc, '2026-12', { areasDone: ['walkin'] }))]);
+    expect(r1.results[0].status).toBe('ok');
+    // Blake's phone hadn't seen Alex's change yet
+    const r2 = await t.sync(b.token, [mut(month(t.loc, '2026-12', { areasDone: ['freezer'] }), null)]);
+    expect(r2.results[0].status).toBe('ok');
+    const rec = (await t.sync(t.manager.token)).records.find((r: AnyRecord) => r.id === `month:${t.loc}:2026-12`) as MonthRecord;
+    expect(rec.areasDone.sort()).toEqual(['freezer', 'walkin']);
+    // With the latest version, reopening an area works
+    const r3 = await t.sync(a.token, [mut(month(t.loc, '2026-12', { areasDone: ['freezer'] }), r2.results[0].version)]);
+    expect(r3.results[0].status).toBe('ok');
+    const rec2 = (await t.sync(t.manager.token)).records.find((r: AnyRecord) => r.id === `month:${t.loc}:2026-12`) as MonthRecord;
+    expect(rec2.areasDone).toEqual(['freezer']);
+  });
+});
+
 describe('permissions', () => {
   it('counters can count and mark areas done, nothing else', async () => {
     const t = await setupStore();
@@ -248,6 +268,19 @@ describe('permissions', () => {
     const sales = await t.sync(c.token, [mut(month(t.loc, '2026-12', { areasDone: ['area1'], foodSalesCents: 100 }))]);
     expect(sales.results[0].status).toBe('rejected');
     expect(sales.results[0].reason).toMatch(/manager/);
+  });
+
+  it('counters can reorder shelves but not rename areas', async () => {
+    const t = await setupStore();
+    const c = await t.addStaff('Casey', 'counter', '1111');
+    const areas = (await t.sync(c.token)).records.filter((r: AnyRecord) => r.type === 'area');
+    const walkin = areas[0];
+    const ok = await t.sync(c.token, [mut({ ...walkin, itemOrder: ['b', 'a'] }, walkin.version)]);
+    expect(ok.results[0].status).toBe('ok');
+    const again = await t.sync(c.token, [mut({ ...walkin, itemOrder: ['a', 'b'] }, ok.results[0].version)]);
+    expect(again.results[0].status).toBe('ok');
+    const rename = await t.sync(c.token, [mut({ ...walkin, name: 'Cooler' })]);
+    expect(rename.results[0].status).toBe('rejected');
   });
 
   it('owners are view-only', async () => {
