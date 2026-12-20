@@ -279,7 +279,7 @@ function InvoiceEditor({ initial, isNew, autoRead }: { initial: Invoice; isNew: 
   dirtyRef.current = dirty;
 
   const { issues, cut, errors, blockingCut } = issuesFor(inv, data);
-  const changes = priceChanges(inv, items, data.location.priceChangePct);
+  const changes = priceChanges(inv, items, data.location.priceChangePct, data.invoices);
 
   // ----- reading the photo
   const read = useCallback(async () => {

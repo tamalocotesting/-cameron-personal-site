@@ -6,7 +6,7 @@ import { computeFlags } from '../src/shared/flags';
 import { findDuplicate, invoiceIssues } from '../src/shared/invoices';
 import { fmtMoney } from '../src/shared/money';
 import { DEFAULT_AREAS, generateSample, type AreaKey } from '../src/shared/sample';
-import { CATEGORIES, type AlertResolution, type Area, type CountLine, type Invoice, type Item, type MonthRecord, type Schedule, type Vendor } from '../src/shared/types';
+import { CATEGORIES, type AlertResolution, type Area, type CountLine, type FlagResolution, type Invoice, type Item, type MonthRecord, type Schedule, type Vendor } from '../src/shared/types';
 import { loc } from './helpers';
 
 function makeSample(today = '2026-12-20') {
@@ -50,6 +50,16 @@ describe('sample data', () => {
       const next = ds.months.get(addMonths(m.monthKey, 1))!;
       if (next.status === 'closed') expect(next.snapshot!.beginningByCategory).toEqual(s.endingByCategory);
       else expect(computeMonth(ds, next.monthKey).beginning.byCategory).toEqual(s.endingByCategory);
+    }
+  });
+
+  it('closed months have no open review flags (the app won’t close a month with any)', () => {
+    const res = new Map(of<FlagResolution>('flagres').map((r) => [r.id, r]));
+    const alertRes = new Map(of<AlertResolution>('alertres').map((r) => [r.id, r]));
+    const alerts = missingInvoiceAlerts({ schedules: of<Schedule>('schedule'), invoices: ds.invoices, resolutions: alertRes, today: '2026-12-20', graceDays: loc.missingGraceDays });
+    for (const m of [...ds.months.values()].filter((x) => x.status === 'closed')) {
+      const open = computeFlags(ds, m.monthKey, { alerts, resolutions: res }).filter((f) => !f.resolved);
+      expect(open.map((f) => f.title)).toEqual([]);
     }
   });
 

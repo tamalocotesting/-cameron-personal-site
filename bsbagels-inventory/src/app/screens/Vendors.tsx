@@ -186,7 +186,7 @@ export function VendorScreen({ id }: { id: string }) {
 
   return (
     <>
-      <TopBar title={vendor.name} backTo="/vendors" backLabel="Vendors" />
+      <TopBar title={vendor.name} backTo="/vendors" backLabel="Vendors" right={<SyncPill />} />
       <div className="page">
         <PageTitle>
           {vendor.name} {vendor.sample ? <Badge tone="sample">Sample</Badge> : null}

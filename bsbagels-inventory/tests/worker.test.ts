@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { AnyRecord, CountLine, Invoice, Item, MonthRecord, Staff } from '../src/shared/types';
-import { app } from '../worker/index';
+import { app } from '../worker/app';
 import { testEnv } from './worker-shim';
 
 type Env = ReturnType<typeof testEnv>['env'];

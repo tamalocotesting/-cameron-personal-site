@@ -14,7 +14,7 @@ import {
   type Vendor,
 } from './types';
 
-type ItemLookup = (id: string) => Pick<Item, 'category' | 'costCents' | 'name'> | undefined;
+type ItemLookup = (id: string) => (Pick<Item, 'category' | 'costCents' | 'name'> & Partial<Pick<Item, 'costSource'>>) | undefined;
 
 /** What the lines add up to, as billed (before shorts/returns). */
 export function linesBilledCents(inv: Pick<Invoice, 'entryMode' | 'lines' | 'categoryAmounts'>): Cents {
@@ -147,23 +147,68 @@ export function linePurchaseUnitCost(line: Pick<InvoiceLine, 'unitPriceCents' | 
   return roundCents((line.unitPriceCents || 0) / per);
 }
 
-/** Lines whose price moved more than `thresholdPct` from the item's current cost. */
-export function priceChanges(inv: Pick<Invoice, 'lines' | 'entryMode'>, items: ItemLookup, thresholdPct: number): PriceChange[] {
+/**
+ * The price an item had just before this invoice: the latest approved invoice
+ * line for it delivered earlier, or a price typed in by hand since then. So an
+ * old invoice is compared with the price at the time, not with today's price —
+ * reopening last month doesn't flag every invoice because prices moved since.
+ */
+export function priorCostCents(
+  itemId: string,
+  inv: Partial<Pick<Invoice, 'id' | 'deliveryDate'>>,
+  others: readonly Invoice[],
+  item: Pick<Item, 'costCents'> & Partial<Pick<Item, 'costSource'>>,
+): Cents | null {
+  const src = item.costSource;
+  const date = inv.deliveryDate;
+  let best: { date: string; cost: Cents } | null = null;
+  if (date) {
+    for (const o of others) {
+      if (o.id === inv.id || o.deleted || o.status === 'draft' || o.kind !== 'invoice' || o.entryMode !== 'lines' || !(o.deliveryDate < date)) continue;
+      if (best && o.deliveryDate <= best.date) continue;
+      for (const l of o.lines) {
+        if (l.kind !== 'item' || l.itemId !== itemId) continue;
+        const c = linePurchaseUnitCost(l);
+        if (c > 0) best = { date: o.deliveryDate, cost: c };
+      }
+    }
+  }
+  const handTyped = !!src?.manual && !!src.date && (!date || src.date <= date);
+  if (best && !(handTyped && src!.date! >= best.date)) return best.cost;
+  if (!(item.costCents > 0)) return null;
+  // No earlier invoice: use the catalog price, unless it came from this invoice or a later one
+  if (!src || (!src.invoiceId && (!src.date || !date || src.date <= date))) return item.costCents;
+  if (src.invoiceId && src.invoiceId !== inv.id && (!src.date || !date || src.date <= date)) return item.costCents;
+  return null;
+}
+
+/**
+ * Lines whose price moved more than `thresholdPct` from the price before this
+ * invoice. Without the invoice history, compares with the item's current cost.
+ */
+export function priceChanges(
+  inv: Pick<Invoice, 'lines' | 'entryMode'> & Partial<Pick<Invoice, 'id' | 'deliveryDate'>>,
+  items: ItemLookup,
+  thresholdPct: number,
+  history?: readonly Invoice[],
+): PriceChange[] {
   if (inv.entryMode !== 'lines') return [];
   const out: PriceChange[] = [];
   for (const l of inv.lines) {
     if (l.kind !== 'item' || !l.itemId) continue;
     const item = items(l.itemId);
-    if (!item || !(item.costCents > 0)) continue;
+    if (!item) continue;
+    const old = history ? priorCostCents(l.itemId, inv, history, item) : item.costCents;
+    if (old == null || !(old > 0)) continue;
     const next = linePurchaseUnitCost(l);
     if (!(next > 0)) continue;
-    const pct = ((next - item.costCents) / item.costCents) * 100;
+    const pct = ((next - old) / old) * 100;
     if (Math.abs(pct) > thresholdPct + 1e-9) {
       out.push({
         lineId: l.id,
         itemId: l.itemId,
         itemName: item.name,
-        oldCents: item.costCents,
+        oldCents: old,
         newCents: next,
         pct,
         confirmed: !!l.priceConfirmed,
@@ -207,10 +252,11 @@ export function invoiceIssues(
   ctx: { items: ItemLookup; others: Iterable<Invoice>; priceChangePct: number; fmt: (c: Cents) => string },
 ): InvoiceIssue[] {
   const out: InvoiceIssue[] = [];
+  const others = [...ctx.others];
   if (!inv.vendorId) out.push({ code: 'missing-vendor', level: 'error', message: 'Pick a vendor.' });
   if (!inv.invoiceNumber.trim()) out.push({ code: 'missing-number', level: 'error', message: 'Enter the invoice number.' });
   if (!inv.deliveryDate) out.push({ code: 'missing-date', level: 'error', message: 'Enter the delivery date.' });
-  const dup = findDuplicate(inv, ctx.others);
+  const dup = findDuplicate(inv, others);
   if (dup && !inv.duplicateConfirmed) {
     out.push({
       code: 'duplicate',
@@ -245,7 +291,7 @@ export function invoiceIssues(
       message: `${unmatched.length} line${unmatched.length === 1 ? ' isn’t' : 's aren’t'} matched to a catalog item.`,
     });
   }
-  for (const pc of priceChanges(inv, ctx.items, ctx.priceChangePct)) {
+  for (const pc of priceChanges(inv, ctx.items, ctx.priceChangePct, others)) {
     if (pc.confirmed) continue;
     out.push({
       code: 'price-change',

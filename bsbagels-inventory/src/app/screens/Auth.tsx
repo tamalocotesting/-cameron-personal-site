@@ -232,15 +232,13 @@ export function SignInScreen() {
     (k: string) => {
       if (busy) return;
       setError('');
-      setPin((p) => {
-        if (k === 'back') return p.slice(0, -1);
-        if (k === '.' || p.length >= 4) return p;
-        const next = p + k;
-        if (next.length === 4) void submit(next);
-        return next;
-      });
+      if (k === 'back') return setPin((p) => p.slice(0, -1));
+      if (k === '.' || pin.length >= 4) return;
+      const next = pin + k;
+      setPin(next);
+      if (next.length === 4) void submit(next);
     },
-    [busy, submit],
+    [busy, submit, pin],
   );
 
   if (who)

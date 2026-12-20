@@ -1,7 +1,7 @@
 // Home: what needs doing now — count progress, missing invoices, drafts,
 // this month's purchases, and last month's results.
 
-import { ClipboardList, FileText, PackageX, Plus } from 'lucide-react';
+import { ClipboardList, FileText, LockOpen, PackageX, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { SyncPill } from '../App';
 import { useShowMath } from '../components/MathSheet';
@@ -95,11 +95,24 @@ function ManagerHome() {
   const last = useMonth(data, lastClosedKey ?? addMonths(data.currentMonth, -1));
   const vendorRows = Object.entries(cur.purchases.byVendor).sort((a, b) => b[1] - a[1]);
   const maxVendor = Math.max(1, ...vendorRows.map(([, v]) => v));
+  // Last month still open (never closed, or reopened) once count mode has moved on
+  const prevKey = addMonths(data.currentMonth, -1);
+  const prevRec = data.months.get(prevKey);
+  const prevOpen = prevKey !== mk && prevRec?.status === 'open' && (prevRec.areasDone.length > 0 || data.counts.some((c) => c.monthKey === prevKey));
 
   return (
     <>
-      {alerts.length || drafts.length || openFlags ? (
+      {alerts.length || drafts.length || openFlags || prevOpen ? (
         <Group title="Needs attention">
+          {prevOpen ? (
+            <Row
+              icon={<LockOpen size={18} />}
+              iconColor="var(--orange)"
+              title={`${fmtMonth(prevKey)} isn’t closed`}
+              sub={prevRec?.history?.some((h) => h.action === 'reopened') ? 'It was reopened. Close it again when the fix is done.' : 'Close it so its ending inventory becomes this month’s beginning.'}
+              href={`/month/${prevKey}`}
+            />
+          ) : null}
           {alerts.slice(0, 5).map((a) => {
             const v = data.vendors.find((x) => x.id === a.vendorId);
             return (

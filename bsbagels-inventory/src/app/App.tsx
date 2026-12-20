@@ -123,10 +123,10 @@ function Main() {
       screen = <HomeScreen />;
       break;
     case 'count':
-      screen = !allowed('/count') ? <NoAccess /> : p[1] ? <CountAreaScreen areaId={p[1]} monthKey={route.query.get('month')} /> : <CountHomeScreen monthKey={route.query.get('month')} />;
+      screen = !allowed('/count') ? <NoAccess /> : p[1] ? <CountAreaScreen key={p[1]} areaId={p[1]} monthKey={route.query.get('month')} /> : <CountHomeScreen monthKey={route.query.get('month')} />;
       break;
     case 'invoices':
-      screen = !allowed('/invoices') ? <NoAccess /> : p[1] ? <InvoiceScreen id={p[1]} /> : <InvoicesScreen />;
+      screen = !allowed('/invoices') ? <NoAccess /> : p[1] ? <InvoiceScreen key={p[1]} id={p[1]} /> : <InvoicesScreen />;
       break;
     case 'review':
       screen = !allowed('/review') ? <NoAccess /> : <ReviewScreen monthKey={p[1]} />;
@@ -141,10 +141,10 @@ function Main() {
       screen = !allowed('/reports') ? <NoAccess /> : p[1] === 'summary' ? <OwnerSummary monthKey={p[2]} /> : <ReportsScreen />;
       break;
     case 'catalog':
-      screen = !allowed('/catalog') ? <NoAccess /> : p[1] === 'import' ? <ImportScreen /> : p[1] ? <ItemScreen id={p[1]} /> : <CatalogScreen />;
+      screen = !allowed('/catalog') ? <NoAccess /> : p[1] === 'import' ? <ImportScreen /> : p[1] ? <ItemScreen key={p[1]} id={p[1]} /> : <CatalogScreen />;
       break;
     case 'vendors':
-      screen = !allowed('/vendors') ? <NoAccess /> : p[1] ? <VendorScreen id={p[1]} /> : <VendorsScreen />;
+      screen = !allowed('/vendors') ? <NoAccess /> : p[1] ? <VendorScreen key={p[1]} id={p[1]} /> : <VendorsScreen />;
       break;
     case 'settings':
       screen = <SettingsRouter parts={p.slice(1)} />;

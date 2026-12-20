@@ -98,6 +98,12 @@ textarea {
 }
 a {
   color: var(--accent);
+  text-decoration: none;
+}
+p a,
+.banner a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 :focus-visible {
   outline: 3px solid var(--accent);
@@ -330,6 +336,14 @@ a {
   text-transform: none;
   letter-spacing: 0;
   font-size: 15px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.group-title .action a,
+.group-title a.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 .group-foot {
   font-size: 13px;
@@ -513,8 +527,9 @@ a.row:active {
 
 .field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
   min-height: var(--tap);
   padding: 6px 16px;
   position: relative;
@@ -584,8 +599,10 @@ a.row:active {
   direction: ltr;
 }
 .field .hint {
+  flex-basis: 100%;
   font-size: 13px;
   color: var(--label-2);
+  padding-bottom: 4px;
 }
 .field.error input {
   color: var(--red);
@@ -1388,6 +1405,39 @@ table.data tfoot td {
   border-top: 1px solid var(--sep-strong);
 }
 
+@media (max-width: 699px) {
+  .wide-only {
+    display: none !important;
+  }
+}
+@media (min-width: 700px) {
+  .narrow-only {
+    display: none !important;
+  }
+}
+.cogs-row {
+  padding: 12px 16px;
+}
+.cogs-row + .cogs-row {
+  border-top: 0.5px solid var(--sep);
+}
+.cogs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.cogs-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--label-2);
+}
+
 /* ---------- math sheet ---------- */
 
 .math-formula {
@@ -1569,7 +1619,15 @@ table.data tfoot td {
 
 .split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+}
+.split > * {
+  min-width: 0;
+}
+img,
+svg {
+  max-width: 100%;
 }
 @media (min-width: 1100px) {
   .split.invoice {
@@ -1764,8 +1822,33 @@ table.data tfoot td {
   margin: 0 auto;
   padding: 12px 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
+}
+/* The summary is laid out for paper; on a phone screen, fold it to fit */
+@media screen and (max-width: 700px) {
+  .print-page {
+    padding: 14px 12px 28px;
+    font-size: 11px;
+  }
+  .print-page .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .print-page .cols {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .print-page table {
+    font-size: 10px;
+  }
+  .print-page td,
+  .print-page th {
+    padding: 3px 2px;
+  }
+  .print-toolbar .btn.primary {
+    flex: 1 0 100%;
+  }
 }
 @media print {
   @page {

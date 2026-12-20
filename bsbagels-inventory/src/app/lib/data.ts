@@ -118,11 +118,15 @@ function build(locationId: string): AppData {
   };
   const today = todayIn(location.timezone);
   const currentMonth = monthKeyOf(today);
-  // Working month: the oldest open month at or before the current one (closing last month usually happens in the first days of this one)
+  // Working month: last month while its count is still being finished in the
+  // first half of this month (it's open, has counts, and was never closed);
+  // otherwise this month. A month reopened to fix something doesn't take over
+  // count mode — it can still be picked on the Count screen.
   let workingMonth = currentMonth;
   const prev = addMonths(currentMonth, -1);
   const prevRec = months.get(prev);
-  if (prevRec && prevRec.status === 'open' && (counts.some((c) => c.monthKey === prev) || prevRec.areasDone.length)) workingMonth = prev;
+  const neverClosed = !prevRec?.history?.some((h) => h.action === 'closed');
+  if (prevRec && prevRec.status === 'open' && neverClosed && Number(today.slice(8, 10)) <= 15 && (counts.some((c) => c.monthKey === prev) || prevRec.areasDone.length)) workingMonth = prev;
   const alerts = missingInvoiceAlerts({ schedules, invoices, resolutions: alertRes, today, graceDays: location.missingGraceDays });
   return {
     version: storeVersion(),

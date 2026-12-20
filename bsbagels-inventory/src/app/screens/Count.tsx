@@ -211,7 +211,19 @@ export function CountAreaScreen({ areaId, monthKey }: { areaId: string; monthKey
         }
       />
       <div className="page">
-        <PageTitle sub={`${fmtMonth(mk)} · ${progress.counted} of ${progress.total} counted`}>{area.name}</PageTitle>
+        <PageTitle
+          sub={
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span>
+                {fmtMonth(mk)} · {progress.counted} of {progress.total} counted
+              </span>
+              {/* Counters need to see “Offline · 3 to sync” right where they count */}
+              <SyncPill />
+            </span>
+          }
+        >
+          {area.name}
+        </PageTitle>
         <div style={{ margin: '-4px 0 14px' }}>
           <Progress value={progress.total ? progress.counted / progress.total : 0} />
         </div>
@@ -483,7 +495,7 @@ function CountSheet({
             {plural(u.name, Number(values[u.name]) === 1 ? 1 : 2)}
             {u.factor !== 1 ? (
               <span className="small" style={{ display: 'block' }}>
-                {fmtQty(u.factor)} {plural(item.countUnit, u.factor)} each
+                1 {u.name} = {fmtQty(u.factor)} {plural(item.countUnit, u.factor)}
               </span>
             ) : null}
           </span>

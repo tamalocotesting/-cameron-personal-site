@@ -182,7 +182,7 @@ export function ItemScreen({ id }: { id: string }) {
   if (readOnly) {
     return (
       <>
-        <TopBar title={item.name} backTo="/catalog" backLabel="Items" />
+        <TopBar title={item.name} backTo="/catalog" backLabel="Items" right={<SyncPill />} />
         <div className="page">
           <PageTitle>{item.name}</PageTitle>
           <Group>
@@ -200,7 +200,7 @@ export function ItemScreen({ id }: { id: string }) {
 
   return (
     <>
-      <TopBar title={item.name} backTo="/catalog" backLabel="Items" />
+      <TopBar title={item.name} backTo="/catalog" backLabel="Items" right={<SyncPill />} />
       <div className="page">
         <PageTitle>
           {item.name} {item.sample ? <Badge tone="sample">Sample</Badge> : null} {!item.active ? <Badge>Inactive</Badge> : null}

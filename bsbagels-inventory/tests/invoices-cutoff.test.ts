@@ -12,6 +12,7 @@ import {
   mainCategory,
   normalizeInvoiceNumber,
   priceChanges,
+  priorCostCents,
   totalDifferenceCents,
 } from '../src/shared/invoices';
 import { fmtMoney } from '../src/shared/money';
@@ -160,6 +161,36 @@ describe('price changes', () => {
     expect(priceChanges(at10, lookup, 10)).toHaveLength(0);
     expect(priceChanges(over, lookup, 10)[0].pct).toBeCloseTo(10.104, 2);
     expect(priceChanges(down, lookup, 10)[0].pct).toBeLessThan(-10);
+  });
+
+  it('compares an old invoice with the price at the time, not today’s price', () => {
+    // Nov 5 $96 → Nov 19 $97 (fine) → Dec 17 $116 raised the catalog price
+    const nov5 = invoice({ id: 'a', deliveryDate: '2026-11-05', status: 'entered', lines: [line({ itemId: 'cc', qty: 1, unitPriceCents: 9600 })] });
+    const nov19 = invoice({ id: 'b', deliveryDate: '2026-11-19', status: 'checked', lines: [line({ itemId: 'cc', qty: 1, unitPriceCents: 9700 })] });
+    const dec17 = invoice({ id: 'c', deliveryDate: '2026-12-17', status: 'entered', lines: [line({ itemId: 'cc', qty: 1, unitPriceCents: 11601 })] });
+    const history = [nov5, nov19, dec17];
+    const now = { ...cc, costCents: 11601, costSource: { invoiceId: 'c', date: '2026-12-17' } };
+    const look = () => now;
+    expect(priorCostCents('cc', nov19, history, now)).toBe(9600);
+    expect(priceChanges(nov19, look, 10, history)).toHaveLength(0);
+    // The December invoice itself is still a +19.6% jump from November's price
+    expect(priceChanges(dec17, look, 10, history)[0].oldCents).toBe(9700);
+    // The first invoice ever, after a later invoice set the price: nothing to compare with
+    expect(priorCostCents('cc', nov5, history, now)).toBeNull();
+    // Drafts and deleted invoices never count as "the price at the time"
+    const draft = invoice({ id: 'd', deliveryDate: '2026-11-10', status: 'draft', lines: [line({ itemId: 'cc', qty: 1, unitPriceCents: 1 })] });
+    expect(priorCostCents('cc', nov19, [...history, draft], now)).toBe(9600);
+  });
+
+  it('uses a price typed in by hand when it’s newer than the last invoice', () => {
+    const nov5 = invoice({ id: 'a', deliveryDate: '2026-11-05', status: 'entered', lines: [line({ itemId: 'cc', qty: 1, unitPriceCents: 9600 })] });
+    const typed = { ...cc, costCents: 12000, costSource: { invoiceId: null, date: '2026-11-10', manual: true } };
+    const nov20 = invoice({ id: 'b', deliveryDate: '2026-11-20', lines: [line({ itemId: 'cc', qty: 1, unitPriceCents: 12100 })] });
+    expect(priorCostCents('cc', nov20, [nov5], typed)).toBe(12000);
+    expect(priceChanges(nov20, () => typed, 10, [nov5])).toHaveLength(0);
+    // …but not for an invoice delivered before it was typed in
+    const nov8 = invoice({ id: 'e', deliveryDate: '2026-11-08', lines: [line({ itemId: 'cc', qty: 1, unitPriceCents: 9650 })] });
+    expect(priorCostCents('cc', nov8, [nov5], typed)).toBe(9600);
   });
 
   it('converts invoice units to purchase units before comparing', () => {

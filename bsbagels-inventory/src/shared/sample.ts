@@ -9,6 +9,7 @@
 import { missingInvoiceAlerts } from './alerts';
 import { buildSnapshot, computeMonth, type Dataset } from './compute';
 import { addDays, addMonths, daysInMonth, diffDays, firstDay, lastDay, monthKeyOf, weekStart, weekday, type LocalDate, type MonthKey } from './dates';
+import { computeFlags } from './flags';
 import { costUpdatesFromInvoice } from './invoices';
 import { matchKey } from './matching';
 import { roundCents } from './money';
@@ -21,6 +22,7 @@ import {
   type Category,
   type CountEntry,
   type CountLine,
+  type FlagResolution,
   type Invoice,
   type InvoiceLine,
   type Item,
@@ -495,7 +497,21 @@ export function generateSample(input: SampleInput): SampleOutput {
     }
   }
 
+  // Closed months were reviewed before closing (the app won't close a month
+  // with open flags), so confirm whatever the review would have shown
+  const flagRes: FlagResolution[] = [];
+  const finalDs: Dataset = { location: loc, items: new Map(finalItems.map((i) => [i.id, i])), areas, vendors: new Map(vendors.map((v) => [v.id, v])), invoices, counts, months };
+  const finalAlerts = missingInvoiceAlerts({ schedules, invoices, resolutions: new Map(resolutions.map((r) => [r.id, r])), today: input.today, graceDays: loc.missingGraceDays });
+  for (const m of months.values()) {
+    if (m.status !== 'closed') continue;
+    for (const f of computeFlags(finalDs, m.monthKey, { alerts: finalAlerts, resolutions: new Map() })) {
+      if (f.resolved || !f.confirmable) continue;
+      flagRes.push({ id: ids.flagres(L, m.monthKey, f.id), type: 'flagres', locationId: L, monthKey: m.monthKey, flagId: f.id, fingerprint: f.fingerprint, resolution: 'confirmed', note: 'Sample: checked before closing.', by: input.managerId, at: m.closedAt ?? stamp(lastDay(m.monthKey), 15), sample: true });
+    }
+  }
+
   const records: AnyRecord[] = [
+    ...flagRes,
     ...vendors,
     ...finalItems,
     ...schedules,

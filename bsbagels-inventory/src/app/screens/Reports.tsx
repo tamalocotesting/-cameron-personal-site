@@ -102,7 +102,7 @@ export function ReportsScreen() {
 
 function pctChange(now: number | null, before: number | null) {
   if (now == null || before == null) return '';
-  const d = (now - before) * 100;
+  const d = now - before; // both already in percent, so this is percentage points
   if (Math.abs(d) < 0.05) return 'same as last month';
   return `${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)} pts vs last month`;
 }
@@ -298,7 +298,7 @@ export function OwnerSummary({ monthKey }: { monthKey?: string }) {
             {comp.drafts.length ? <p style={{ margin: '4px 0 0' }}>{pluralize(comp.drafts.length, 'invoice')} still in Draft — not included.</p> : null}
 
             <h2>Review notes</h2>
-            {open.length ? <p style={{ margin: '0 0 4px' }}>{pluralize(open.length, 'review item')} still open.</p> : null}
+            {open.length ? <p style={{ margin: '0 0 4px' }}>{pluralize(open.length, 'review item')} {comp.closed ? 'came up after the month was closed' : 'still open'}.</p> : null}
             {confirmed.length ? (
               <ul style={{ margin: 0, paddingLeft: 16 }}>
                 {confirmed.slice(0, 6).map((f) => (

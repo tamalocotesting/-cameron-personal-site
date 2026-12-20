@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "node e2e/run.mjs",
+    "e2e:flows": "node e2e/flows.mjs",
     "db:migrate:local": "wrangler d1 migrations apply bsbagels --local",
     "db:migrate:remote": "wrangler d1 migrations apply bsbagels --remote",
     "deploy": "npm run build && wrangler d1 migrations apply bsbagels --remote && wrangler deploy"

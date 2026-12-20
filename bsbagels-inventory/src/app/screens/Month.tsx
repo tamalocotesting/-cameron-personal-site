@@ -127,7 +127,35 @@ export function MonthScreen({ monthKey }: { monthKey?: string }) {
         <div className="group-title">
           <span>Cost of goods sold</span>
         </div>
-        <div className="table-wrap" style={{ marginBottom: 6 }}>
+        {/* Phones: one block per category. Wider screens: the full table. */}
+        <div className="card narrow-only" style={{ marginBottom: 6 }}>
+          {CATEGORIES.map((c) => (
+            <div key={c} className="cogs-row">
+              <div className="cogs-head">
+                <span>{CATEGORY_LABEL[c]} COGS</span>
+                <MathValue fig={comp.figures[`cogs.${c}`]} />
+              </div>
+              <div className="cogs-parts">
+                <span>
+                  Beginning <MathValue fig={comp.figures[`beginning.${c}`]} />
+                </span>
+                <span>
+                  + Purchases <MathValue fig={comp.figures[`purchases.${c}`]} />
+                </span>
+                <span>
+                  − Ending <MathValue fig={comp.figures[`ending.${c}`]} />
+                </span>
+              </div>
+            </div>
+          ))}
+          <div className="cogs-row">
+            <div className="cogs-head">
+              <span>Total COGS</span>
+              <span className="num">{fmtMoney(CATEGORIES.reduce((t, c) => t + comp.cogs.byCategory[c], 0))}</span>
+            </div>
+          </div>
+        </div>
+        <div className="table-wrap wide-only" style={{ marginBottom: 6 }}>
           <table className="data">
             <thead>
               <tr>
