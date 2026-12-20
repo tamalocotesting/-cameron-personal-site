@@ -1,0 +1,34 @@
+# Cloudflare settings for the B's Bagels inventory app.
+# docs/DEPLOY.md walks through filling in the database_id below.
+
+name = "bsbagels-inventory"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# The screens (built into dist/) are served as plain files.
+# Only /api/... requests run the server code.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# The database (Cloudflare D1 — SQLite).
+[[d1_databases]]
+binding = "DB"
+database_name = "bsbagels"
+database_id = "REPLACE-WITH-YOUR-DATABASE-ID"
+migrations_dir = "worker/migrations"
+
+# Invoice photos and nightly backups (Cloudflare R2).
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "bsbagels-files"
+
+# Nightly backup at 08:00 UTC (3–4 AM in Indiana).
+[triggers]
+crons = ["0 8 * * *"]
+
+[observability]
+enabled = true

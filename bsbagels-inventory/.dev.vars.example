@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars for local testing. Never put real keys in git.
+SESSION_SECRET=local-dev-secret-change-me-0123456789
+SETUP_KEY=local-setup-key
+# "mock" returns a canned sample invoice reading so you can test without a key.
+INVOICE_READER=mock
+# ANTHROPIC_API_KEY=

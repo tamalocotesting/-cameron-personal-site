@@ -11,9 +11,10 @@
 //    line is marked so Review shows "counted twice".
 //  • The last active manager can't be removed or demoted.
 //
-// Cloudflare's free plan allows ~50 database calls per request, so a whole
-// batch of changes is checked against records loaded in bulk and written in
-// one or two batched calls — not one call per change.
+// Cloudflare limits how many database calls one request may make, so a whole
+// batch of changes is checked against records loaded in bulk (one query) and
+// written with a handful of statements that take the rows as one JSON list —
+// not one call per change.
 
 import { fmtMonth, isValidMonthKey } from '../src/shared/dates';
 import type { AnyRecord, CountLine, MonthRecord, RecordType, Staff } from '../src/shared/types';
@@ -40,8 +41,8 @@ const SHARED_TYPES = new Set<RecordType>(['staff', 'vendor', 'item', 'match']);
 const LOCATION_TYPES = new Set<RecordType>(['area', 'schedule', 'invoice', 'count', 'month', 'flagres', 'alertres']);
 const MAX_RECORD_BYTES = 400_000;
 export const MAX_MUTATIONS_PER_REQUEST = 200;
-const IN_CHUNK = 90; // D1 allows 100 bound parameters per statement
-const WRITE_CHUNK = 40; // mutations per batched write
+/** D1 caps one value at 2 MB; keep each JSON list well under that. */
+const MAX_LIST_BYTES = 800_000;
 
 interface Row {
   id: string;
@@ -98,7 +99,7 @@ function validate(m: Mutation, session: Session): string | null {
   if (!SHARED_TYPES.has(r.type) && !LOCATION_TYPES.has(r.type) && r.type !== 'location') return 'Unknown record type.';
   if (SHARED_TYPES.has(r.type) && r.locationId !== null) return 'Shared records can’t belong to one store.';
   if (LOCATION_TYPES.has(r.type) && r.locationId !== session.locationId) return 'That record belongs to a different store.';
-  if (r.type === 'location' && r.locationId !== r.id) return 'Bad store record.';
+  if (r.type === 'location' && (r.locationId !== r.id || r.id !== session.locationId)) return 'You can only change the store you are signed in to.';
   if ((r.type === 'count' || r.type === 'month' || r.type === 'invoice' || r.type === 'flagres') && !isValidMonthKey((r as { monthKey?: string }).monthKey)) {
     return 'Bad month.';
   }
@@ -129,32 +130,41 @@ function permission(session: Session, incoming: AnyRecord, current: AnyRecord | 
 const monthKeyOf = (r: AnyRecord | null | undefined): string | undefined =>
   r && (r.type === 'count' || r.type === 'invoice' || r.type === 'flagres') ? (r as { monthKey?: string }).monthKey : undefined;
 
-async function loadRows(db: D1Database, ids: string[]): Promise<Row[]> {
-  const out: Row[] = [];
-  const unique = [...new Set(ids)];
-  for (let i = 0; i < unique.length; i += IN_CHUNK) {
-    const part = unique.slice(i, i + IN_CHUNK);
-    const res = await db
-      .prepare(`SELECT id, type, location_id, data, version, deleted, updated_by FROM records WHERE id IN (${part.map(() => '?').join(',')})`)
-      .bind(...part)
-      .all<Row>();
-    out.push(...(res.results ?? []));
+/** Split a list into JSON arrays no bigger than MAX_LIST_BYTES. */
+export function jsonChunks(values: unknown[]): string[] {
+  const out: string[] = [];
+  let parts: string[] = [];
+  let size = 2;
+  for (const v of values) {
+    const j = JSON.stringify(v);
+    if (parts.length && size + j.length + 1 > MAX_LIST_BYTES) {
+      out.push(`[${parts.join(',')}]`);
+      parts = [];
+      size = 2;
+    }
+    parts.push(j);
+    size += j.length + 1;
   }
+  if (parts.length) out.push(`[${parts.join(',')}]`);
   return out;
 }
 
+async function loadRows(db: D1Database, ids: string[]): Promise<Row[]> {
+  if (!ids.length) return [];
+  const res = await db
+    .prepare('SELECT id, type, location_id, data, version, deleted, updated_by FROM records WHERE id IN (SELECT value FROM json_each(?))')
+    .bind(JSON.stringify([...new Set(ids)]))
+    .all<Row>();
+  return res.results ?? [];
+}
+
 async function loadSeen(db: D1Database, mids: string[]): Promise<Set<string>> {
-  const seen = new Set<string>();
-  const unique = [...new Set(mids)];
-  for (let i = 0; i < unique.length; i += IN_CHUNK) {
-    const part = unique.slice(i, i + IN_CHUNK);
-    const res = await db
-      .prepare(`SELECT mutation_id FROM changes WHERE mutation_id IN (${part.map(() => '?').join(',')})`)
-      .bind(...part)
-      .all<{ mutation_id: string }>();
-    for (const r of res.results ?? []) seen.add(r.mutation_id);
-  }
-  return seen;
+  if (!mids.length) return new Set();
+  const res = await db
+    .prepare('SELECT mutation_id FROM changes WHERE mutation_id IN (SELECT value FROM json_each(?))')
+    .bind(JSON.stringify([...new Set(mids)]))
+    .all<{ mutation_id: string }>();
+  return new Set((res.results ?? []).map((r) => r.mutation_id));
 }
 
 function toEntry(row: Row): CacheEntry {
@@ -200,7 +210,7 @@ export async function applyMutations(db: D1Database, session: Session, mutations
   };
 
   const now = new Date().toISOString();
-  const writes: { index: number; stmts: D1PreparedStatement[] }[] = [];
+  const writes: (WriteRow & { index: number })[] = [];
 
   for (const i of valid) {
     const m = mutations[i];
@@ -285,45 +295,91 @@ export async function applyMutations(db: D1Database, session: Session, mutations
     const summary = typeof m.summary === 'string' ? m.summary.slice(0, 300) : null;
     writes.push({
       index: i,
-      stmts: [
-        db
-          .prepare(
-            `INSERT INTO changes (mutation_id, record_id, record_type, location_id, staff_id, device_id, action, summary, before_data, after_data, client_at, server_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          )
-          .bind(m.mid, incoming.id, incoming.type, locationId, session.staffId, session.deviceId, action, summary, entry?.raw ?? null, data, m.at ?? null, now),
-        db
-          .prepare(
-            `INSERT INTO records (id, type, location_id, month_key, data, version, deleted, sample, updated_at, updated_by)
-             VALUES (?, ?, ?, ?, ?, (SELECT seq FROM changes WHERE mutation_id = ?), ?, ?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET type = excluded.type, location_id = excluded.location_id, month_key = excluded.month_key,
-               data = excluded.data, version = excluded.version, deleted = excluded.deleted, sample = excluded.sample,
-               updated_at = excluded.updated_at, updated_by = excluded.updated_by
-             RETURNING version`,
-          )
-          .bind(incoming.id, incoming.type, locationId, monthKey, data, m.mid, incoming.deleted ? 1 : 0, incoming.sample ? 1 : 0, now, session.staffId),
-      ],
+      mid: m.mid,
+      id: incoming.id,
+      type: incoming.type,
+      loc: locationId,
+      mk: monthKey,
+      data,
+      before: entry?.raw ?? null,
+      action,
+      summary,
+      clientAt: typeof m.at === 'string' ? m.at.slice(0, 40) : null,
+      deleted: incoming.deleted ? 1 : 0,
+      sample: incoming.sample ? 1 : 0,
     });
     results[i] = { mid: m.mid, id, status: 'ok', conflict };
     // Later changes in this same batch see this one
     cache.set(id, { record: { ...incoming, version: -1 }, type: incoming.type, locationId, version: -1, updatedBy: session.staffId, raw: data });
   }
 
-  for (let w = 0; w < writes.length; w += WRITE_CHUNK) {
-    const chunk = writes.slice(w, w + WRITE_CHUNK);
+  if (writes.length) {
     try {
-      const res = await db.batch(chunk.flatMap((c) => c.stmts));
-      chunk.forEach((c, k) => {
-        const version = (res[k * 2 + 1]?.results?.[0] as { version?: number } | undefined)?.version;
-        results[c.index] = { ...results[c.index], version };
-      });
+      const versions = await writeRows(db, session, writes, now);
+      for (const w of writes) results[w.index] = { ...results[w.index], version: versions.get(w.mid) };
     } catch (err) {
-      for (const c of chunk) {
-        results[c.index] = { mid: mutations[c.index].mid, id: mutations[c.index].record.id, status: 'rejected', reason: `Server error: ${(err as Error).message}` };
+      for (const w of writes) {
+        results[w.index] = { mid: w.mid, id: w.id, status: 'rejected', reason: `Server error: ${(err as Error).message}` };
       }
     }
   }
   return results;
+}
+
+export interface WriteRow {
+  mid: string;
+  id: string;
+  type: string;
+  loc: string | null;
+  mk: string | null;
+  data: string;
+  before: string | null;
+  action: string;
+  summary: string | null;
+  clientAt: string | null;
+  deleted: 0 | 1;
+  sample: 0 | 1;
+}
+
+/**
+ * Store rows and their audit entries in one all-or-nothing batch.
+ * Each record's version is the audit entry's number, so "newer" is simple.
+ */
+export async function writeRows(db: D1Database, session: Pick<Session, 'staffId' | 'deviceId'>, rows: WriteRow[], now: string) {
+  const lists = jsonChunks(rows.map(({ mid, id, type, loc, mk, data, before, action, summary, clientAt, deleted, sample }) => ({ mid, id, type, loc, mk, data, before, action, summary, clientAt, deleted, sample })));
+  const stmts: D1PreparedStatement[] = [];
+  for (const list of lists) {
+    stmts.push(
+      db
+        .prepare(
+          `INSERT INTO changes (mutation_id, record_id, record_type, location_id, staff_id, device_id, action, summary, before_data, after_data, client_at, server_at)
+           SELECT json_extract(j.value, '$.mid'), json_extract(j.value, '$.id'), json_extract(j.value, '$.type'), json_extract(j.value, '$.loc'), ?1, ?2,
+                  json_extract(j.value, '$.action'), json_extract(j.value, '$.summary'), json_extract(j.value, '$.before'), json_extract(j.value, '$.data'),
+                  json_extract(j.value, '$.clientAt'), ?3
+           FROM json_each(?4) AS j`,
+        )
+        .bind(session.staffId, session.deviceId, now, list),
+      db
+        .prepare(
+          `INSERT INTO records (id, type, location_id, month_key, data, version, deleted, sample, updated_at, updated_by)
+           SELECT json_extract(j.value, '$.id'), json_extract(j.value, '$.type'), json_extract(j.value, '$.loc'), json_extract(j.value, '$.mk'),
+                  json_extract(j.value, '$.data'), (SELECT seq FROM changes WHERE mutation_id = json_extract(j.value, '$.mid')),
+                  json_extract(j.value, '$.deleted'), json_extract(j.value, '$.sample'), ?1, ?2
+           FROM json_each(?3) AS j WHERE true
+           ON CONFLICT(id) DO UPDATE SET type = excluded.type, location_id = excluded.location_id, month_key = excluded.month_key,
+             data = excluded.data, version = excluded.version, deleted = excluded.deleted, sample = excluded.sample,
+             updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+        )
+        .bind(now, session.staffId, list),
+    );
+  }
+  stmts.push(
+    db.prepare('SELECT mutation_id, seq FROM changes WHERE mutation_id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(rows.map((r) => r.mid))),
+  );
+  const res = await db.batch(stmts);
+  const versions = new Map<string, number>();
+  for (const r of (res[res.length - 1].results ?? []) as { mutation_id: string; seq: number }[]) versions.set(r.mutation_id, r.seq);
+  return versions;
 }
 
 export async function pullRecords(db: D1Database, locationId: string, cursor: number, limit = 1000) {
@@ -348,10 +404,28 @@ export async function pullRecords(db: D1Database, locationId: string, cursor: nu
   return { records, cursor: page.length ? page[page.length - 1].version : cursor, more };
 }
 
-/** Write records as the system (setup), with audit entries. */
-export async function systemWrite(db: D1Database, session: Session, records: AnyRecord[], summary: string) {
-  const muts: Mutation[] = records.map((record) => ({ mid: `sys_${crypto.randomUUID()}`, record, baseVersion: null, summary }));
-  return applyMutations(db, { ...session, role: 'manager' }, muts);
+/** Create records as the system (store setup, sample data), with audit entries. No rule checks. */
+export async function systemWrite(db: D1Database, session: Pick<Session, 'staffId' | 'deviceId'>, records: AnyRecord[], summary: string) {
+  const now = new Date().toISOString();
+  const tag = crypto.randomUUID().slice(0, 8);
+  const rows: WriteRow[] = records.map((r, i) => {
+    const clean = strip(r as unknown as Record<string, unknown>) as unknown as AnyRecord;
+    return {
+      mid: `sys_${tag}_${i}`,
+      id: r.id,
+      type: r.type,
+      loc: r.type === 'location' ? r.id : r.locationId,
+      mk: 'monthKey' in clean ? ((clean as { monthKey?: string }).monthKey ?? null) : null,
+      data: JSON.stringify(clean),
+      before: null,
+      action: 'create',
+      summary,
+      clientAt: null,
+      deleted: clean.deleted ? 1 : 0,
+      sample: clean.sample ? 1 : 0,
+    };
+  });
+  return writeRows(db, session, rows, now);
 }
 
 /** Mark every sample record deleted in two statements (with audit entries). */

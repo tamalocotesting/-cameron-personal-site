@@ -55,10 +55,16 @@ export function randomHex(bytes = 16): string {
   return [...a].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// A 4-digit PIN has only 10,000 possibilities, so no hash setting can make a
+// stolen database "safe" — the real protection is the lockout below and the
+// database never leaving your Cloudflare account. The PIN's job is to record
+// who did what. 20,000 rounds keeps sign-in quick on Cloudflare's servers.
+export const PIN_HASH_ROUNDS = 20_000;
+
 export async function hashPin(pin: string, saltHex: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
   const salt = new Uint8Array(saltHex.match(/../g)!.map((h) => parseInt(h, 16)));
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100_000 }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: PIN_HASH_ROUNDS }, key, 256);
   return b64url(bits);
 }
 
