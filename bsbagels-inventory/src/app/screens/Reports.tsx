@@ -15,6 +15,7 @@ import { getAuth } from '../lib/api';
 import { flagsFor, useData, useMonth, type AppData } from '../lib/data';
 import { download, monthRecord, pluralize } from '../lib/logic';
 import { go } from '../lib/router';
+import { LOGO_ALT, LOGO_SRC } from '../brand';
 import { fileUrl, toast } from '../lib/store';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'store';
@@ -150,11 +151,14 @@ export function OwnerSummary({ monthKey }: { monthKey?: string }) {
           <div style={{ border: '2px solid #000', padding: '6px 10px', marginBottom: 10, fontWeight: 700, textAlign: 'center' }}>SAMPLE DATA — PLACEHOLDER NUMBERS, NOT B’S REAL RESULTS</div>
         ) : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-          <div>
-            <h1>
-              {data.location.name} — {fmtMonth(mk)}
-            </h1>
-            <div>Month-end inventory &amp; food cost summary</div>
+          <div className="print-brand">
+            <img src={LOGO_SRC} alt={LOGO_ALT} width={52} height={52} />
+            <div>
+              <h1>
+                {data.location.name} — {fmtMonth(mk)}
+              </h1>
+              <div>Month-end inventory &amp; food cost summary</div>
+            </div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <b>{comp.closed ? 'CLOSED' : 'OPEN — NOT FINAL'}</b>

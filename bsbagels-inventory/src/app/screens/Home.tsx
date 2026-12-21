@@ -5,6 +5,7 @@ import { ClipboardList, FileText, LockOpen, PackageX, Plus } from 'lucide-react'
 import { useMemo } from 'react';
 import { SyncPill } from '../App';
 import { useShowMath } from '../components/MathSheet';
+import { AreaTiles } from '../components/AreaTiles';
 import { Banner, Group, PageTitle, Progress, Row, Stat, TopBar } from '../components/ui';
 import { addMonths, fmtDate, fmtMonth } from '../../shared/dates';
 import { fmtMoney, fmtPct } from '../../shared/money';
@@ -41,17 +42,17 @@ export function HomeScreen() {
         </PageTitle>
         {data.hasSample && role === 'manager' ? (
           <Banner tone="orange">
-            <b>You’re looking at sample data.</b> Vendors, items and prices marked “sample” are placeholders, not B’s real numbers. Remove them in{' '}
+            <b>This is sample data.</b> Vendors, items and prices marked “sample” are placeholders, not B’s real numbers. Clear them out in{' '}
             <a href="#/settings/data">Settings → Sample data</a> when you’re ready to start for real.
           </Banner>
         ) : null}
 
-        <Group title={`${fmtMonth(mk)} count`}>
+        <Group title={`${fmtMonth(mk)} count`} className="count-group">
           <div style={{ padding: '14px 16px 6px' }}>
             <div className="gap-row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-              <span className="strong">{started ? `${pluralize(counted, 'item')} of ${total.toLocaleString()} counted` : 'Not started'}</span>
+              <span className="strong">{started ? <><span className="num">{counted.toLocaleString()}</span> of <span className="num">{total.toLocaleString()}</span> {total === 1 ? 'item' : 'items'} counted</> : 'Not started yet'}</span>
               <span className="muted small">
-                {areasDone} of {progress.length} areas done
+                <span className="num">{areasDone}</span> of <span className="num">{progress.length}</span> areas done
               </span>
             </div>
             <Progress value={total ? counted / total : 0} />
@@ -64,6 +65,14 @@ export function HomeScreen() {
             </div>
           ) : null}
         </Group>
+        {progress.length ? (
+          <AreaTiles
+            tiles={progress.map((p) => ({
+              progress: p,
+              href: role !== 'owner' ? `#/count/${encodeURIComponent(p.area.id)}${mk !== data.currentMonth ? `?month=${mk}` : ''}` : undefined,
+            }))}
+          />
+        ) : null}
 
         {role === 'counter' ? <CounterHelp /> : <ManagerHome />}
       </div>
@@ -75,7 +84,7 @@ function CounterHelp() {
   return (
     <Group title="How counting works">
       <div className="card pad small" style={{ lineHeight: 1.5 }}>
-        Pick your area, walk the shelves in order, tap each item and type what you see. Mixed units are fine — e.g. 2 cases + 5 each. Every number saves the moment you tap Done, even with no signal. Tap <b>Mark area done</b> when you finish an area.
+        Grab an area, walk the shelves in order, tap each item and punch in what you see. Mixed units are fine, like 2 cases + 5 each. Each count saves when you tap <b>Save</b>, even with no signal. When an area’s finished, tap <b>Mark … done</b>.
       </div>
     </Group>
   );
@@ -118,7 +127,7 @@ function ManagerHome() {
             return (
               <div key={a.id} className="row-wrap">
                 <div className="row">
-                  <span className="row-icon" style={{ background: 'var(--red)' }}>
+                  <span className="row-icon" style={{ color: 'var(--red)' }}>
                     <PackageX size={18} />
                   </span>
                   <span className="row-main">
@@ -148,7 +157,7 @@ function ManagerHome() {
           {openFlags ? <Row icon={<ClipboardList size={18} />} iconColor="var(--blue)" title={`${pluralize(openFlags, 'item')} to review for ${fmtMonth(mk)}`} sub="Check these before closing the month." href="/review" /> : null}
         </Group>
       ) : (
-        <Banner tone="green">Nothing needs attention right now.</Banner>
+        <Banner tone="green">All caught up. Nothing needs you right now.</Banner>
       )}
 
       <div className="group-title">

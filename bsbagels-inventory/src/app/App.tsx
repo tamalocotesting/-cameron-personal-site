@@ -20,6 +20,7 @@ import {
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { MathProvider } from './components/MathSheet';
 import { AskHost, Badge, Sheet } from './components/ui';
+import { LOGO_ALT, LOGO_SRC } from './brand';
 import { api, getAuth, onAuthChange } from './lib/api';
 import { flagsFor, useData } from './lib/data';
 import { useRoute } from './lib/router';
@@ -70,8 +71,8 @@ function Gate({ auth, status, offline }: { auth: ReturnType<typeof useAuth>; sta
     return (
       <div className="auth">
         <div className="auth-box center">
-          <div className="brand-mark">B’s</div>
-          <p className="muted">{offline ? 'No connection. Connect to Wi-Fi or data to sign in.' : 'Loading…'}</p>
+          <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={128} height={128} />
+          <p className="muted">{offline ? 'No signal. Hop on Wi-Fi or data to sign in.' : 'Loading…'}</p>
         </div>
       </div>
     );
@@ -163,7 +164,12 @@ function Main() {
       <div className="shell">
         {!printOnly ? (
           <nav className="sidebar no-print" aria-label="Main">
-            <div className="side-brand">B’s Bagels</div>
+            <a className="side-brand" href="#/" aria-label="Home">
+              <span className="side-logo">
+                <img src={LOGO_SRC} alt={LOGO_ALT} width={64} height={64} />
+              </span>
+              <span className="side-title">Kitchen Inventory</span>
+            </a>
             <div className="side-store">
               {data.location.name}
               {data.locations.length > 1 ? <span className="muted"> · switch in Settings</span> : null}
@@ -253,11 +259,11 @@ export function SyncPill() {
           </div>
           <div className="row">
             <span className="row-main">Changes waiting to send</span>
-            <span className="row-value">{s.pending}</span>
+            <span className="row-value num">{s.pending}</span>
           </div>
           <div className="row">
             <span className="row-main">Photos waiting to upload</span>
-            <span className="row-value">{s.pendingFiles}</span>
+            <span className="row-value num">{s.pendingFiles}</span>
           </div>
           <div className="row">
             <span className="row-main">Last synced</span>
@@ -265,7 +271,7 @@ export function SyncPill() {
           </div>
         </div>
         <p className="small muted" style={{ padding: '8px 4px' }}>
-          Everything is saved on this phone first, so you can keep working with no signal. It sends automatically when you’re back online.
+          Everything saves on this phone first, so you can keep counting with no signal. It sends on its own once you’re back online.
         </p>
         {s.lastError ? <p className="small red">{s.lastError}</p> : null}
         {s.rejections.length ? (

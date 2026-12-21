@@ -63,7 +63,7 @@ export function HistoryScreen() {
         <PageTitle sub="Closed months only — these numbers are locked.">History</PageTitle>
         {!closed.length ? (
           <Empty title="No closed months yet">
-            <p>Close your first month on the Month-end screen and its results will show here.</p>
+            <p>Close your first month on Month-end and its numbers show up here.</p>
           </Empty>
         ) : (
           <>

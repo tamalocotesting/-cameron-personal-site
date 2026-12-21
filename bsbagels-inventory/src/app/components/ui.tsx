@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { fmtMoney, parseMoney } from '../../shared/money';
 import { back } from '../lib/router';
+import { LOGO_ALT, LOGO_SRC } from '../brand';
 
 export function TopBar({ title, backTo, backLabel = 'Back', left, right }: { title?: ReactNode; backTo?: string; backLabel?: string; left?: ReactNode; right?: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
@@ -24,7 +25,11 @@ export function TopBar({ title, backTo, backLabel = 'Back', left, right }: { tit
               {backLabel}
             </button>
           ) : (
-            left
+            left ?? (
+              <a className="topbar-logo hide-desktop" href="#/" aria-label="Home">
+                <img src={LOGO_SRC} alt={LOGO_ALT} width={42} height={42} />
+              </a>
+            )
           )}
         </div>
         <div className="topbar-title">{scrolled ? title : ''}</div>
@@ -88,7 +93,7 @@ export function Row({
   const inner = (
     <>
       {icon ? (
-        <span className="row-icon" style={iconColor ? { background: iconColor } : undefined}>
+        <span className="row-icon" style={iconColor ? { color: iconColor } : undefined}>
           {icon}
         </span>
       ) : null}
@@ -98,7 +103,7 @@ export function Row({
         </span>
         {sub ? <span className="row-sub" style={{ display: 'block' }}>{sub}</span> : null}
       </span>
-      {value != null ? <span className={`row-value ${strongValue ? 'strong' : ''}`}>{value}</span> : null}
+      {value != null ? <span className={`row-value ${strongValue ? 'strong' : ''} ${looksNumeric(value) ? 'num' : ''}`}>{value}</span> : null}
       {right}
       {chevron ?? (onClick || href) ? <ChevronRight size={18} className="chev" /> : null}
     </>
@@ -118,7 +123,12 @@ export function Row({
   return <div className={`row ${className}`}>{inner}</div>;
 }
 
-export function Badge({ children, tone, title }: { children: ReactNode; tone?: 'green' | 'red' | 'orange' | 'blue' | 'accent' | 'sample'; title?: string }) {
+/** Money, counts and percents read best in the number font. */
+function looksNumeric(v: ReactNode): boolean {
+  return (typeof v === 'number' || typeof v === 'string') && /^[\s$−+\-–]*[\d.,]+\s*(%|×)?$/.test(String(v));
+}
+
+export function Badge({ children, tone, title }: { children: ReactNode; tone?: 'green' | 'red' | 'orange' | 'blue' | 'accent' | 'sample' | 'done'; title?: string }) {
   return (
     <span className={`badge ${tone ?? ''}`} title={title}>
       {children}
@@ -374,19 +384,19 @@ export function Ring({ value, size = 40, stroke = 5 }: { value: number; size?: n
   const done = v >= 1;
   return (
     <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--bg-fill)" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill={done ? 'var(--honey)' : 'none'} stroke={done ? 'var(--honey)' : 'var(--bg-fill-2)'} strokeWidth={stroke} />
       <circle
         cx={size / 2}
         cy={size / 2}
         r={r}
         fill="none"
-        stroke={done ? 'var(--green)' : 'var(--accent)'}
+        stroke={done ? 'var(--honey)' : 'var(--accent)'}
         strokeWidth={stroke}
         strokeDasharray={`${c * v} ${c}`}
         strokeLinecap="round"
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
       />
-      {done ? <path d={`M${size * 0.32} ${size * 0.52} l${size * 0.12} ${size * 0.12} l${size * 0.24} -${size * 0.26}`} fill="none" stroke="var(--green)" strokeWidth={stroke * 0.7} strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {done ? <path d={`M${size * 0.32} ${size * 0.52} l${size * 0.12} ${size * 0.12} l${size * 0.24} -${size * 0.26}`} fill="none" stroke="var(--charcoal)" strokeWidth={stroke * 0.7} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </svg>
   );
 }

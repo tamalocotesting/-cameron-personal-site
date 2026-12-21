@@ -4,11 +4,12 @@
 import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Check, ChevronRight, GripVertical, Lock, MapPin, Search as SearchIcon, StickyNote, Users } from 'lucide-react';
+import { Check, GripVertical, Lock, MapPin, Search as SearchIcon, StickyNote } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SyncPill } from '../App';
 import { Keypad, typeKey } from '../components/Keypad';
-import { ask, Banner, Empty, Group, PageTitle, Progress, Ring, Search, Segmented, Sheet, TopBar } from '../components/ui';
+import { AreaTiles } from '../components/AreaTiles';
+import { ask, Banner, Empty, PageTitle, Progress, Search, Segmented, Sheet, TopBar } from '../components/ui';
 import { valuedLines } from '../../shared/compute';
 import { addMonths, fmtMonth, type MonthKey } from '../../shared/dates';
 import { fmtMoney } from '../../shared/money';
@@ -65,42 +66,22 @@ export function CountHomeScreen({ monthKey }: { monthKey: string | null }) {
         ) : null}
         {!data.items.length ? (
           <Empty title="No items yet" icon={<MapPin size={40} />}>
-            <p>A manager needs to add items to the catalog first (More → Items).</p>
+            <p>A manager needs to add items first (More → Items).</p>
           </Empty>
         ) : null}
-        <Group>
-          {progress.map((p) => {
+        <AreaTiles
+          tiles={progress.map((p) => {
             const last = [...p.lines.values()].sort((a, b) => (a.countedAt < b.countedAt ? 1 : -1))[0];
             const someoneElse = last && last.countedBy !== me && Date.now() - new Date(last.countedAt).getTime() < 30 * 60_000;
-            return (
-              <a key={p.area.id} className="row" href={`#/count/${encodeURIComponent(p.area.id)}${mk !== data.workingMonth ? `?month=${mk}` : ''}`} style={{ minHeight: 72 }}>
-                <Ring value={p.total ? p.counted / p.total : 0} size={44} />
-                <span className="row-main">
-                  <span className="row-title strong" style={{ display: 'block' }}>
-                    {p.area.name}
-                    {p.done ? (
-                      <span className="badge green" style={{ marginLeft: 8 }}>
-                        Done
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="row-sub" style={{ display: 'block' }}>
-                    {p.total ? `${p.counted} of ${p.total} counted` : 'No items assigned'}
-                    {someoneElse ? (
-                      <>
-                        {' · '}
-                        <Users size={13} style={{ verticalAlign: -2 }} /> {data.staffName(last.countedBy)} {ago(last.countedAt)}
-                      </>
-                    ) : null}
-                  </span>
-                </span>
-                <ChevronRight size={18} className="chev" />
-              </a>
-            );
+            return {
+              progress: p,
+              href: `#/count/${encodeURIComponent(p.area.id)}${mk !== data.workingMonth ? `?month=${mk}` : ''}`,
+              who: someoneElse ? { name: data.staffName(last.countedBy), when: ago(last.countedAt) } : null,
+            };
           })}
-        </Group>
+        />
         <p className="small muted" style={{ padding: '0 8px' }}>
-          Several people can count at once — each on their own phone, in different areas. Everything saves on the phone first and syncs when there’s signal.
+          Split up the areas. Everyone can count at once, each on their own phone. Counts save on the phone first and send when there’s signal.
         </p>
       </div>
     </>
@@ -172,7 +153,7 @@ export function CountAreaScreen({ areaId, monthKey }: { areaId: string; monthKey
     const areasDone = done ? [...new Set([...rec.areasDone, area.id])] : rec.areasDone.filter((a) => a !== area.id);
     await save({ ...rec, areasDone }, `${done ? 'Finished' : 'Reopened'} ${area.name} (${fmtMonth(mk)})`);
     if (done) {
-      toast(`${area.name} marked done`);
+      toast(`${area.name} is done. Nice work.`);
       go(mk === data.workingMonth ? '/count' : `/count?month=${mk}`);
     }
   };
@@ -252,7 +233,7 @@ export function CountAreaScreen({ areaId, monthKey }: { areaId: string; monthKey
         {reorder ? (
           <ReorderList area={area} items={progress.items} />
         ) : visible.length ? (
-          <div className="card">
+          <div className="line-cards">
             {visible.map((item) => {
               const line = progress.lines.get(item.id);
               const prev = prevLines.get(item.id);
@@ -273,14 +254,14 @@ export function CountAreaScreen({ areaId, monthKey }: { areaId: string; monthKey
                       {prev ? `Last month ${prev.text || describeBase(prev.baseQty, item)}` : `Count in ${unitOptions(item).map((u) => u.name).join(' / ')}`}
                     </span>
                   </span>
-                  <span className="qty">{line ? describeEntries(line.entries) : <span className="muted">—</span>}</span>
+                  <span className="qty">{line ? describeEntries(line.entries) : <span className="todo">To count</span>}</span>
                 </button>
               );
             })}
           </div>
         ) : (
           <Empty title={filter === 'todo' ? 'All counted' : 'Nothing here'} icon={filter === 'todo' ? <Check size={40} /> : undefined}>
-            {filter === 'todo' ? <p>Every item in {area.name} has a count.</p> : null}
+            {filter === 'todo' ? <p>Every item in {area.name} has a count.</p> : <p>Nothing matches. Try fewer letters.</p>}
           </Empty>
         )}
         {!reorder && !readOnly ? (
@@ -466,7 +447,7 @@ function CountSheet({
       }
     >
       <div style={{ marginBottom: 10 }}>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>{item.name}</div>
+        <div className="sheet-item-name">{item.name}</div>
         <div className="small muted">
           {prev ? `Last month: ${prev.text || describeBase(prev.baseQty, item)}` : 'Not counted here last month'}
           {item.par ? ` · Par ${fmtQty(item.par)} ${plural(item.countUnit, item.par)}` : ''}
@@ -507,7 +488,7 @@ function CountSheet({
             = <b>{describeBase(base, item)}</b> · {fmtMoney(value)}
           </>
         ) : (
-          'Type a number — mix units if you like'
+          'Punch in a number. Mixing units is fine.'
         )}
       </div>
       {showNote ? (

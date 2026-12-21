@@ -128,7 +128,7 @@ function AlertRow({ a, data, canAct }: { a: MissingAlert; data: AppData; canAct:
   return (
     <div className="row-wrap">
       <div className="row">
-        <span className="row-icon" style={{ background: 'var(--red)' }}>
+        <span className="row-icon" style={{ color: 'var(--red)' }}>
           <PackageX size={18} />
         </span>
         <span className="row-main">

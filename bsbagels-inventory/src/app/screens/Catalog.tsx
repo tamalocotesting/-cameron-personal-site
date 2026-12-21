@@ -110,7 +110,7 @@ export function CatalogScreen() {
             })
           ) : (
             <Empty title={data.items.length ? 'No matching items' : 'No items yet'} icon={<Package size={36} />}>
-              {data.items.length ? null : <p>Add items one at a time, or import your order guide as a spreadsheet.</p>}
+              {data.items.length ? <p>Try fewer letters, or check the spelling.</p> : <p>Add items one at a time, or import your order guide as a spreadsheet.</p>}
             </Empty>
           )}
         </Group>

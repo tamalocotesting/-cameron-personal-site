@@ -19,6 +19,7 @@ Month-end inventory counts and weekly invoices for B’s Bagels, built for a pho
 | Putting the app online (one time, about an hour) | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | Backups and getting data back | [docs/BACKUP.md](docs/BACKUP.md) |
 | Staff: how to count (one printable page) | [public/staff-guide.html](public/staff-guide.html), also in the app under **Settings → Staff guide**, and as [docs/staff-guide.pdf](docs/staff-guide.pdf) |
+| The look: colors, fonts, logo, sizes and rules | [design-review/DESIGN_SYSTEM.md](design-review/DESIGN_SYSTEM.md), with before/after screenshots in [design-review/](design-review/) |
 
 ## How the formulas work
 
@@ -49,6 +50,11 @@ worker/       the server: sign-in, sync, locks, photos, backup/restore,
 tests/        unit tests (calculations) and server tests (against local SQLite)
 e2e/          browser click-throughs at phone and desktop sizes
 docs/         deploy and backup guides
+public/brand/ the shop's logo (used as-is); run `node scripts/make-icons.mjs`
+              after replacing it to remake the home-screen icons and favicon
+public/fonts/ Archivo, DM Sans and IBM Plex Mono, stored in the app so they
+              work offline (free fonts; licenses in the same folder)
+design-review/ the design system and before/after screenshots
 ```
 
 ### Run it on your own computer

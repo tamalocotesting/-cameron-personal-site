@@ -5,21 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staff guide · B’s Bagels Kitchen Inventory</title>
 <style>
-  :root { --ink:#1c1c1e; --muted:#5f5f66; --line:#d9d9de; --accent:#a64a0c; --soft:#f6efe9; }
+  @font-face { font-family:"DM Sans"; src:url("/fonts/dm-sans-latin-var.woff2") format("woff2"); font-weight:100 1000; font-display:swap; }
+  @font-face { font-family:"Archivo"; src:url("/fonts/archivo-latin-var.woff2") format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap; }
+  /* Brand: menu-board charcoal, pine green, cream, light wood. Wood and honey are never used for text. */
+  :root { --ink:#181613; --muted:#4d463c; --line:#d8ccb4; --pine:#15392b; --wood:#b8895a; --cream:#f3ecdc; --paper:#fbf8f0; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:#fff; }
+  body { margin:0; font:15px/1.45 "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:#fff; }
   .page { max-width:880px; margin:0 auto; padding:28px 24px 40px; }
-  header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:3px solid var(--accent); padding-bottom:10px; margin-bottom:16px; }
-  h1 { font-size:26px; margin:0; letter-spacing:-0.02em; }
+  header { display:flex; align-items:center; gap:14px; border-bottom:4px solid var(--wood); padding-bottom:10px; margin-bottom:16px; }
+  header img { width:58px; height:58px; border-radius:50%; flex-shrink:0; }
+  header .t { flex:1; display:flex; align-items:baseline; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; }
+  h1, h2, .key { font-family:"Archivo", "DM Sans", sans-serif; }
+  h1 { font-size:26px; font-weight:800; margin:0; letter-spacing:-0.01em; }
   header p { margin:0; color:var(--muted); }
   .cols { display:grid; grid-template-columns:1fr 1fr; gap:18px 26px; }
   section { break-inside:avoid; }
-  h2 { font-size:16px; margin:0 0 6px; color:var(--accent); text-transform:uppercase; letter-spacing:0.04em; }
+  h2 { font-size:15.5px; font-weight:800; margin:0 0 6px; color:var(--pine); text-transform:uppercase; letter-spacing:0.05em; }
   ol, ul { margin:0 0 4px; padding-left:20px; }
   li { margin:0 0 4px; }
   b { font-weight:650; }
-  .key { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-weight:600; white-space:nowrap; }
-  .tip { background:var(--soft); border-radius:10px; padding:9px 12px; margin-top:8px; }
+  .key { display:inline-block; border:1px solid #857a64; border-radius:6px; padding:0 6px; font-weight:600; white-space:nowrap; background:var(--paper); }
+  .ico { width:1em; height:1em; vertical-align:-0.14em; }
+  .tip { background:var(--cream); border-left:5px solid var(--pine); border-radius:10px; padding:9px 12px; margin-top:8px; }
   .areas { display:flex; flex-wrap:wrap; gap:4px 6px; margin:4px 0 6px; padding:0; list-style:none; }
   .areas li { margin:0; }
   .areas li::after { content:"→"; margin-left:6px; color:var(--muted); }
@@ -27,23 +34,27 @@
   .mgr { grid-column:1 / -1; border-top:1px solid var(--line); padding-top:12px; }
   .mgr .inner { display:grid; grid-template-columns:1fr 1fr; gap:6px 26px; }
   footer { margin-top:14px; color:var(--muted); font-size:12.5px; }
-  @media (max-width:700px) { .cols, .mgr .inner { grid-template-columns:1fr; } h1 { font-size:22px; } }
+  @media (max-width:700px) { .cols, .mgr .inner { grid-template-columns:1fr; } h1 { font-size:22px; } header img { width:48px; height:48px; } }
   @media print {
     @page { size:letter; margin:0.45in; }
     body { font-size:10.6pt; line-height:1.36; }
     .page { padding:0; max-width:none; }
     h1 { font-size:19pt; }
-    h2 { font-size:11pt; }
+    h2 { font-size:10.8pt; }
+    header img { width:46px; height:46px; }
     .cols { gap:10px 22px; }
-    .tip { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    header, .tip, .key { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
 </style>
 </head>
 <body>
 <div class="page">
   <header>
-    <h1>Counting inventory: staff guide</h1>
-    <p>B’s Bagels · inventory.bsbagelskitchen.com</p>
+    <img src="/brand/logo.jpg" alt="B’s Bagels — Westfield, IN" width="58" height="58">
+    <div class="t">
+      <h1>Counting inventory: staff guide</h1>
+      <p>B’s Bagels · inventory.bsbagelskitchen.com</p>
+    </div>
   </header>
 
   <div class="cols">
@@ -102,7 +113,7 @@
         </ul>
         <ul>
           <li>Delivery arrives during the count? Tell the manager <b>whether you counted it</b>.</li>
-          <li>Find something fast: the 🔍 in each area searches it.</li>
+          <li>Find something fast: the <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-label="search"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> in each area searches it.</li>
         </ul>
       </div>
       <div class="tip"><b>Managers:</b> snap each invoice under <b>Invoices</b>, check the draft against the photo, then <b>Approve</b>. Only approved invoices count. At month-end: everyone counts → <b>Review</b> (fix or confirm each flag with a note) → <b>Month-end</b> (enter Toast sales) → <b>Close month</b> → print the owner summary and download a backup (Settings → Backup &amp; restore).</div>

@@ -1,10 +1,11 @@
 // First-time setup, adding a phone, and signing in with a PIN.
 
-import { ChevronLeft, ChevronRight, KeyRound, Smartphone, UserRound } from 'lucide-react';
+import { ChevronLeft, ChevronRight, KeyRound, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_LOCATION_SETTINGS, ROLE_LABEL } from '../../shared/types';
 import { Keypad, PinDots } from '../components/Keypad';
 import { ask, Badge, Banner, Group, Switch, TextField } from '../components/ui';
+import { LOGO_ALT, LOGO_SRC } from '../brand';
 import { api, ApiError, getAuth, setAuth, type StaffInfo } from '../lib/api';
 import { getEpoch, hasAnyPending, setEpoch, sync, toast, wipeLocal } from '../lib/store';
 
@@ -57,9 +58,11 @@ export function SetupScreen({ configured }: { configured: boolean }) {
     return (
       <div className="auth">
         <div className="auth-box">
-          <div className="brand-mark">B’s</div>
+          <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={128} height={128} />
           <h1>Kitchen Inventory</h1>
-          <p className="lead">Weekly invoices and month-end counts for B’s Bagels.</p>
+          <p className="lead">
+            Invoices every week. Counts at <span className="nowrap">month-end</span>.
+          </p>
           {!configured ? (
             <Banner tone="red">
               <b>The server isn’t finished being set up.</b> The SESSION_SECRET setting is missing. Follow step 6 in docs/DEPLOY.md, then reload this page.
@@ -75,7 +78,7 @@ export function SetupScreen({ configured }: { configured: boolean }) {
                   Set up the store
                 </span>
                 <span className="row-sub" style={{ display: 'block' }}>
-                  First time only. You’ll need the setup key from the deploy steps.
+                  First time only. Have the setup key from the deploy steps handy.
                 </span>
               </span>
               <ChevronRight size={18} className="chev" />
@@ -159,11 +162,9 @@ export function RegisterScreen() {
   return (
     <div className="auth">
       <div className="auth-box">
-        <div className="brand-mark">
-          <Smartphone size={30} />
-        </div>
+        <img className="auth-logo small" src={LOGO_SRC} alt={LOGO_ALT} width={84} height={84} />
         <h1>Add this phone</h1>
-        <p className="lead">Ask a manager for the store’s phone setup code. You only do this once per phone.</p>
+        <p className="lead">Ask a manager for the phone setup code. You only do this once.</p>
         <Group>
           <TextField label="Setup code" value={code} onChange={setCode} placeholder="Setup code" autoFocus maxLength={40} />
           <TextField label="Phone name" value={name} onChange={setName} placeholder="e.g. Alex’s iPhone" maxLength={60} />
@@ -271,7 +272,7 @@ export function SignInScreen() {
   return (
     <div className="auth">
       <div className="auth-box">
-        <div className="brand-mark">B’s</div>
+        <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={128} height={128} />
         <h1>{info?.location?.name ?? 'Kitchen Inventory'}</h1>
         <p className="lead">Who’s using this phone?</p>
         {error ? (
@@ -286,7 +287,7 @@ export function SignInScreen() {
           <Group>
             {info.staff.map((s) => (
               <button key={s.id} className="row" onClick={() => setWho(s)}>
-                <span className="row-icon" style={{ background: s.role === 'manager' ? 'var(--accent)' : s.role === 'owner' ? 'var(--violet)' : 'var(--blue)' }}>
+                <span className="row-icon" style={{ color: s.role === 'manager' ? 'var(--accent)' : s.role === 'owner' ? 'var(--violet)' : 'var(--blue)' }}>
                   <UserRound size={18} />
                 </span>
                 <span className="row-main">
