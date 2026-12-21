@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff guide · B’s Bagels Kitchen Inventory</title>
+<style>
+  @font-face { font-family:"Inter"; src:url("/fonts/inter-latin-var.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+  :root { --ink:#171717; --muted:#57534e; --line:#e2e0dc; --soft:#f5f5f3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing:-0.006em; color:var(--ink); background:#fff; }
+  .page { max-width:880px; margin:0 auto; padding:28px 24px 40px; }
+  header { display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--ink); padding-bottom:12px; margin-bottom:18px; }
+  header img { width:52px; height:52px; border-radius:50%; flex-shrink:0; }
+  header .t { flex:1; display:flex; align-items:baseline; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; }
+  h1 { font-size:24px; font-weight:700; margin:0; letter-spacing:-0.025em; }
+  header p { margin:0; color:var(--muted); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; }
+  section { break-inside:avoid; }
+  h2 { font-size:15px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  ol, ul { margin:0 0 4px; padding-left:20px; }
+  li { margin:0 0 4px; }
+  b { font-weight:600; }
+  .key { display:inline-block; border:1px solid #bdb8b1; border-radius:6px; padding:0 6px; font-weight:600; white-space:nowrap; }
+  .ico { width:1em; height:1em; vertical-align:-0.14em; }
+  .tip { background:var(--soft); border-radius:10px; padding:10px 14px; margin-top:10px; }
+  .areas { display:flex; flex-wrap:wrap; gap:4px 6px; margin:4px 0 6px; padding:0; list-style:none; }
+  .areas li { margin:0; }
+  .areas li::after { content:"→"; margin-left:6px; color:var(--muted); }
+  .areas li:last-child::after { content:""; }
+  .mgr { grid-column:1 / -1; border-top:1px solid var(--line); padding-top:14px; }
+  .mgr .inner { display:grid; grid-template-columns:1fr 1fr; gap:6px 28px; }
+  footer { margin-top:14px; color:var(--muted); font-size:12.5px; }
+  @media (max-width:700px) { .cols, .mgr .inner { grid-template-columns:1fr; } h1 { font-size:21px; } header img { width:44px; height:44px; } }
+  @media print {
+    @page { size:letter; margin:0.45in; }
+    body { font-size:10.4pt; line-height:1.38; }
+    .page { padding:0; max-width:none; }
+    h1 { font-size:17pt; }
+    h2 { font-size:10.8pt; }
+    header img { width:42px; height:42px; }
+    .cols { gap:10px 22px; }
+    .tip { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <img src="/brand/logo.jpg" alt="B’s Bagels — Westfield, IN" width="52" height="52">
+    <div class="t">
+      <h1>Counting inventory: staff guide</h1>
+      <p>B’s Bagels · inventory.bsbagelskitchen.com</p>
+    </div>
+  </header>
+
+  <div class="cols">
+    <section>
+      <h2>1 · First time on your phone</h2>
+      <ol>
+        <li>Open <b>inventory.bsbagelskitchen.com</b>.</li>
+        <li>Type the <b>phone setup code</b>. Ask a manager for it.</li>
+        <li>Add it to your home screen. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> ⋮ → Add to Home screen.</li>
+      </ol>
+      <h2 style="margin-top:12px">2 · Sign in</h2>
+      <p style="margin:0">Tap your name, then your 4-digit PIN. Forgot it? Tap <b>Forgot PIN?</b> and ask a manager. They can set a new one in a minute.</p>
+    </section>
+
+    <section>
+      <h2>3 · Count an area</h2>
+      <ol>
+        <li>Tap <b>Count</b>, then your area. Areas are in walking order:
+          <ul class="areas"><li>Walk-in</li><li>Freezer</li><li>Dry storage</li><li>Line / reach-ins</li><li>Front of house</li><li>Off-site bagel warehouse</li></ul>
+        </li>
+        <li>Items are in shelf order. Tap one, type the number on the big keypad, then tap <span class="key">Save</span>.</li>
+        <li>Count in the <b>unit shown</b> (lb, each, case…). Part used? Use the decimal: <b>2.5</b>.</li>
+        <li>None there? Tap <span class="key">None on shelf (0)</span>. Don’t just skip it.</li>
+        <li>When the area is done, tap <span class="key">Mark … done</span>.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Bagels (mixed units)</h2>
+      <p style="margin:0 0 4px">Bagels have one line each for <b>pallets</b> (40 boxes), <b>boxes</b> (72 bagels) and <b>loose</b> bagels. Tap each line and type what you see. The app adds it up. <i>Example:</i> 1 pallet + 5 boxes + 10 loose = <b>3,250 bagels</b>.</p>
+      <p style="margin:0"><b>Gluten-free bagels are a separate item.</b> Count them on their own line.</p>
+      <h2 style="margin-top:12px">Fixing a mistake</h2>
+      <ul>
+        <li>Tap the item again and type the right number. The newest number wins.</li>
+        <li><span class="key">Clear</span> puts it back to “not counted”.</li>
+        <li>Damaged, open, or something odd? Tap <span class="key">Add note</span>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>No signal? Keep counting</h2>
+      <p style="margin:0 0 4px">Counts save on your phone right away, even in the freezer or the warehouse. The top of the screen shows <b>Offline · 3 to sync</b>. They send by themselves when you have signal again. <b>Before you sign out, wait for “Saved.”</b></p>
+      <h2 style="margin-top:12px">Counting with others</h2>
+      <ul>
+        <li>Split the areas between you so nobody counts the same shelf twice.</li>
+        <li>If two people save different numbers for one item, it says <b>Counted twice</b>. Recount it and tap the right number.</li>
+      </ul>
+    </section>
+
+    <section class="mgr">
+      <h2>Count rules</h2>
+      <div class="inner">
+        <ul>
+          <li>Count <b>what is on the shelf</b>, not what the paperwork says.</li>
+          <li>Item on the shelf but not in the list? Tell a manager. Don’t count it as something else.</li>
+        </ul>
+        <ul>
+          <li>Delivery arrives during the count? Tell the manager <b>whether you counted it</b>.</li>
+          <li>Find something fast: the <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-label="search"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> in each area searches it.</li>
+        </ul>
+      </div>
+      <div class="tip"><b>Managers:</b> snap each invoice under <b>Invoices</b>, check the draft against the photo, then <b>Approve</b>. Only approved invoices count. At month-end: everyone counts → <b>Review</b> (fix or confirm each flag with a note) → <b>Month-end</b> (enter Toast sales) → <b>Close month</b> → print the owner summary and download a backup (Settings → Backup &amp; restore).</div>
+    </section>
+  </div>
+
+  <footer>Questions or a problem with the app? Tell the back-of-house manager. Every change is logged with who made it, so mistakes are easy to find and fix.</footer>
+</div>
+</body>
+</html>
