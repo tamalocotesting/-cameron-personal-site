@@ -233,7 +233,7 @@ export function CountAreaScreen({ areaId, monthKey }: { areaId: string; monthKey
         {reorder ? (
           <ReorderList area={area} items={progress.items} />
         ) : visible.length ? (
-          <div className="line-cards">
+          <div className="card">
             {visible.map((item) => {
               const line = progress.lines.get(item.id);
               const prev = prevLines.get(item.id);

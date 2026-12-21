@@ -140,7 +140,7 @@ function ManagerHome() {
                   </span>
                 </div>
                 {role === 'manager' ? (
-                  <div className="btn-row" style={{ padding: '0 16px 12px 58px' }}>
+                  <div className="btn-row" style={{ padding: '0 16px 12px 52px' }}>
                     <button className="btn small primary" onClick={() => go(`/invoices/new?vendor=${encodeURIComponent(a.vendorId)}&date=${a.expected[0]}`)}>
                       Enter invoice
                     </button>
@@ -154,7 +154,7 @@ function ManagerHome() {
           })}
           {alerts.length > 5 ? <Row title={`${alerts.length - 5} more missing invoices`} href="/vendors" /> : null}
           {drafts.length ? <Row icon={<FileText size={18} />} iconColor="var(--orange)" title={`${pluralize(drafts.length, 'invoice')} in Draft`} sub="Drafts don’t count toward purchases until approved." href="/invoices?status=draft" /> : null}
-          {openFlags ? <Row icon={<ClipboardList size={18} />} iconColor="var(--blue)" title={`${pluralize(openFlags, 'item')} to review for ${fmtMonth(mk)}`} sub="Check these before closing the month." href="/review" /> : null}
+          {openFlags ? <Row icon={<ClipboardList size={18} />} iconColor="var(--orange)" title={`${pluralize(openFlags, 'item')} to review for ${fmtMonth(mk)}`} sub="Check these before closing the month." href="/review" /> : null}
         </Group>
       ) : (
         <Banner tone="green">All caught up. Nothing needs you right now.</Banner>

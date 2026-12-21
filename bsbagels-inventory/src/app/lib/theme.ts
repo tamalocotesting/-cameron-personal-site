@@ -12,7 +12,7 @@ export function getThemePref(): ThemePref {
 export function applyTheme(pref: ThemePref = getThemePref()) {
   const dark = pref === 'dark' || (pref === 'auto' && media.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#15392b'); // the pine-green header, in both modes
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f0f0e' : '#f5f5f3'); // matches the page
 }
 
 export function setThemePref(pref: ThemePref) {

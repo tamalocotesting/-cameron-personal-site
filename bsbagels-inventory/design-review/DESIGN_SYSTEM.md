@@ -1,154 +1,161 @@
 # B’s Bagels Kitchen Inventory: design system
 
-**The idea: the black menu board.** Black menu boards in light-wood frames hang against white subway tile, with light-wood counters and cream walls. In the app:
+**The idea: quiet, so the work stands out.** The app is a tool used in a busy kitchen, so it should look like a well-made tool, not a theme. White cards sit on a soft gray page. Text is near-black. Color appears only when it means something:
 
-- **Navigation** looks like the menu board: a pine-green header and a charcoal tab bar (or sidebar on a computer), each with a thin wood rail.
-- **Content** sits on clean paper "line cards" on a cream page.
-- **Decoration** (subway tile, the wood counter edge, little framed boards) appears only on the sign-in screens and empty states. Counting screens stay plain.
+- **Black** is for actions (the main button on each screen).
+- **Green** means "done" or "counted", and nothing else.
+- **Amber** means "look at this". **Red** means a problem or a destructive action.
+- **The shop’s logo carries the brand.** Nothing else imitates it.
 
 All styles live in `src/app/styles.css`. Colors and sizes are CSS variables at the top of that file, so a change made there applies everywhere.
 
 ## Logo
 
 - The file is `public/brand/logo.jpg`. It is the shop’s own file, used as-is: never redrawn, traced or recolored.
-- **Where it appears:** the phone header, the desktop sidebar, every sign-in screen, the printed owner summary and the staff guide. The home-screen icons and favicon (`public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`) are made from it.
-- **How it's shown:** always on white, cropped to a circle. The badge is already round, so the circle only hides the white corners of the file.
+- **Where it appears:** the phone header (36 px), the desktop sidebar (40 px), the sign-in screens (96 px; 72 px on "Add this phone"), the printed owner summary and the staff guide. The home-screen icons and favicon (`public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`) are made from it.
+- **How it’s shown:** always on white, cropped to a circle. The badge is already round, so the circle only hides the white corners of the file.
 - **To swap in a sharper file:** replace `public/brand/logo.jpg`, then run `node scripts/make-icons.mjs` to remake every icon. The current file is 224 px, so the large icons are slightly soft.
 
 ## Colors
 
-### Brand colors
+### Light mode
 
-| Name | Hex | Used for |
-|---|---|---|
-| Menu-board charcoal | `#181613` | Tab bar, sidebar, area tiles, toasts, body text |
-| Pine green | `#15392B` | Header, primary buttons, links, active input border |
-| Cream | `#F3ECDC` | Page background; text on charcoal and pine |
-| Paper | `#FBF8F0` | Cards, line cards, inputs, keypad keys |
-| Light wood | `#B8895A` | Frame rails and dividers only (header rail, tab-bar rail, tile frames, sheet top, sign-in counter edge) |
-| Honey | `#C8861B` | The one accent: active tab, active sidebar link, "Done" badges and buttons, the counted check disc, the offline pill, tile progress bars |
-
-### Contrast rules (WCAG AA)
-
-**Honey and wood are only about 2.6:1 on cream, so they never carry text or thin lines on a light background.** They are used two ways only:
-
-- as a **fill with charcoal on top** (charcoal on honey is 5.9:1, charcoal on wood is 5.8:1);
-- as **decoration**: frames, rails and bars on charcoal.
-
-### Working colors
-
-| Role | Light | Dark | Contrast (light / dark) |
+| Role | Variable | Hex | Contrast |
 |---|---|---|---|
-| Page | `#F3ECDC` cream | `#12110F` | |
-| Card / paper | `#FBF8F0` | `#1E1B17` | |
-| Main text | `#181613` | `#F3ECDC` | 15.3 / 15+ |
-| Second text | `#4D463C` | `#D2C8B4` | 7.9 / 11+ |
-| Third text (hints) | `#655D50` | `#A89E8B` | 5.5 / 6.5 |
-| Links, plain buttons | `#15392B` pine | `#8DCBA8` | 10.8 / 9.2 |
-| Primary button | `#15392B` + cream text | `#2E7356` + cream text | 10.8 / 4.8 |
-| Input and checkbox edges | `#857A64` | `#7E7464` | 4.0 / 3.7 (3:1 needed) |
-| Good / "Entered" | `#1F6B43` | `#7CCB98` | 5.5 / AA |
-| Problem | `#A3201A` | `#FF8F85` | 6.4 / AA |
-| Warning | `#8A4B00` | `#F0B45E` | 5.8 / AA |
-| Info | `#22528A` | `#93BDF2` | 6.75 / AA |
-| Owner role | `#5A3FB0` | `#B3A4F5` | 6.4 / AA |
-| Chart line | `#1E7A4E` | `#4BAE7C` | checked with the chart-palette validator against the card color |
+| Page | `--bg` | `#F5F5F3` | |
+| Cards, inputs, sheets | `--bg-elev` | `#FFFFFF` | |
+| Gray fills (filter track, keypad extras) | `--bg-fill` | `#EFEEEB` | |
+| Progress-bar track | `--bg-fill-2` | `#E4E2DE` | |
+| Main text, primary buttons, links | `--label`, `--primary` | `#171717` | 16.4:1 on page |
+| Second text | `--label-2` | `#57534E` | 7.0:1 on page |
+| Hints, placeholders, "To count" | `--label-3` | `#6B665F` | 5.2:1 on page, 5.7:1 on white |
+| Hairlines inside cards | `--sep` | `#E7E5E1` | decoration only |
+| Card outlines | `--edge` | `#E2E0DC` | decoration only |
+| Input edges, empty check rings | `--sep-strong` | `#8A847C` | 3.7:1 on white (3:1 needed) |
+| Done / counted / good | `--green` | `#18794E` | 5.4:1 on white, 4.8:1 on its soft tint |
+| Needs attention | `--orange` | `#8F4A07` | 6.0:1 on its soft tint |
+| Problem, delete | `--red` | `#B42318` | 6.6:1 on white, 5.8:1 on its soft tint |
+| Information | `--blue` | `#1F4FB8` | 6.5:1 on its soft tint |
+| Keyboard focus ring | `--focus` | `#2457D6` | 5.6:1 on page |
 
-The header and the sidebar keep the same pine and charcoal in dark mode. Dark mode is chosen in **Settings** or follows the phone’s setting.
+Each status color has a soft tint (`--green-soft`, `--orange-soft`, `--red-soft`, `--blue-soft`) used behind badges and banners. White text on a red fill (`--red-fill`, `#C8281C`) is 5.6:1.
+
+### Dark mode
+
+Dark mode is the same design at night, not a different one. It is chosen in **Settings** or follows the phone’s setting.
+
+| Role | Hex | Contrast |
+|---|---|---|
+| Page / cards | `#0F0F0E` / `#1B1B1A` | |
+| Main text, primary buttons | `#F4F4F2` (button text `#111110`) | 17.4:1 |
+| Second text | `#C9C6C0` | 10.1:1 on cards |
+| Hints | `#A5A19A` | 6.7:1 on cards |
+| Input edges, empty rings | `#77736C` | 3.7:1 on cards |
+| Green / amber / red / blue | `#5CC689` / `#F0B35B` / `#FF8277` / `#8FB1FF` | 6.6:1 or better, on cards and on their tints |
+
+Every pair above was checked against WCAG AA: 4.5:1 for text, 3:1 for input edges and icons.
+
+### Charts
+
+Charts use one ink line (`--chart-1`, the main text color) on white, with a light grid. There is only ever one series per chart, so no legend is needed and color carries no meaning.
 
 ## Type
 
-All fonts are stored in the app (`public/fonts/`), so they work with no signal. All three are free (SIL Open Font License; the licenses are in the same folder).
+One family: **Inter**, stored in the app (`public/fonts/inter-latin-var.woff2`, 48 KB) so it works with no signal. It is free (SIL Open Font License; the license is in the same folder).
 
-| Font | Used for | Notes |
-|---|---|---|
-| **Archivo** | Headings, labels, buttons, tabs, section titles, badges | Page titles are 32 px, weight 800, slightly condensed (94%). Section titles are 13.5 px, uppercase, spaced out. |
-| **DM Sans** | Everything else: body, row titles, hints | Body text is 17 px. Hints are at least 13 px. |
-| **IBM Plex Mono** | Numbers, units, money, percents, item codes | Keypad digits, counted quantities, tile counts "11 / 19", table numbers, chart labels. Add the class `num` or `mono`. Rows add `num` automatically when the value is a number. |
+Inter was chosen because its numbers are all the same width, so columns of counts and prices line up. Numbers use the class `num` (rows add it automatically when the value is a number).
 
-**Never shrink text for looks.** Count rows use 18 px names, keypad digits are 30 px, and an entered quantity is 30 px.
+| Use | Size and weight |
+|---|---|
+| Page titles | 30 px, bold (700), slightly tight letter spacing |
+| Section titles | 15 px, semibold (600), sentence case |
+| Body, row titles, inputs | 17 px, regular or medium |
+| Count-item names | 17 px, medium |
+| Keypad digits | 28 px, medium |
+| Entered quantity | 30 px, semibold |
+| Area tile counts | 22 px, semibold |
+| Hints, tab labels, badges | 13–15 px (never smaller than 13 px) |
+
+**Never shrink text for looks.** No uppercase labels, no letter-spaced capitals, no second font.
 
 ## Spacing and sizes
 
 | Thing | Size |
 |---|---|
 | Smallest tap target | **48 px** (`--tap`): buttons, inputs, chips, filter buttons, the save-status pill, sidebar links |
-| Big buttons ("Continue counting", "Save & next") | 60 px tall |
+| Big buttons ("Continue counting", "Save & next") | 56 px tall |
 | Keypad keys | 64 px tall |
-| Count item rows | 72 px tall |
-| Area tiles | 132 px tall; 2 across on a phone, 3 on wider screens; 10 px gaps |
-| Tab bar | 62 px tall plus the phone’s safe area |
+| List rows | at least 52 px tall |
+| Count item rows | 68 px tall |
+| Area tiles | at least 118 px tall; 2 across on a phone, 3 on wider screens; 10 px gaps |
 | Page side padding | 16 px; max width 760 px (1120 px for wide pages) |
-| Space between sections | 22 px |
-| Corners | cards 12 px, buttons 10 px, keypad keys 14 px, tiles 10 px |
-| Wood rails | 3 px under the header, 4 px over the tab bar, 5 px tile frame, 6 px sidebar edge |
+| Corners | cards, tiles, buttons and keypad keys 12 px; badges 6 px; sheets 16 px |
+| Shadows | none on cards (a 1 px outline instead); a soft shadow only on things that float: sheets, toasts, the selected filter button |
 
 ## Components
 
 - **Header (`.topbar`)**
-  - Pine, with the logo on the left (phone only), the page name once you scroll, and the save status on the right.
-  - "Back" buttons and icons are cream.
+  - The page color, slightly see-through, with the logo on the left (phone only) and the save status on the right.
+  - A hairline appears under it only once you scroll.
 - **Tab bar (`.tabbar`)**
-  - Charcoal with a wood rail on top.
-  - The active tab gets a honey pill behind its icon and a bold cream label. Inactive labels are 8.7:1.
-  - Red count dots have white numbers.
-- **Sidebar (desktop, `.sidebar`)**
-  - Charcoal with a wood edge, and the logo plus "Kitchen Inventory" at the top.
-  - The active link is a honey fill with charcoal text.
+  - White with a hairline on top.
+  - The active tab is near-black, semibold, with a thicker icon. Inactive tabs are gray (5.7:1). Red count dots have white numbers.
+- **Sidebar (desktop)**
+  - White with a hairline edge, the logo and "Kitchen Inventory" at the top.
+  - The active link has a light gray fill and dark text.
 - **Area tiles (`.area-tiles`, `components/AreaTiles.tsx`)**
-  - Little menu boards: the area name in cream Archivo, the status in words, the count in Plex Mono, and a honey progress bar.
-  - **Status words:** Done (honey label with a check), In progress, Not started, All counted, No items.
+  - White cards: the area name, the count ("11 / 19"), a thin progress bar and a status word.
+  - **Status words:** Done (green, with a check icon), In progress, Not started, All counted, No items. The bar is black, and green when done.
   - If someone else counted there in the last half hour, the tile shows their name and when.
   - They appear on Home and the Count screen. Owners get tiles they can look at but not tap.
-- **Line cards (`.line-cards .count-item`)**
-  - Each item is its own paper card.
-  - **Counted:** a honey disc with a charcoal check, and the amount in Plex Mono.
-  - **Not counted:** an empty ring and the words "To count".
+- **Count list (`.card .count-item`)**
+  - One white card with a row per item.
+  - **Counted:** a green disc with a white check, and the amount on the right.
+  - **Not counted:** an empty gray ring and the words "To count".
 - **Cards and rows (`.card`, `.row`)**
-  - Paper with a thin outline.
-  - Row icons sit in a tinted square in the row’s color.
+  - White with a 1 px outline and hairlines between rows.
+  - Row icons are plain 20 px line icons in the second text color. No tinted squares.
 - **Buttons**
-  - **Primary** is pine with cream text. **"Done" actions** (`.btn.green`, such as Mark … done and Approve) are honey with charcoal text. **Plain** is pine text. **Danger** is red.
+  - **Primary** (`.btn.primary`, and "done" actions like Mark … done and Approve) is near-black with white text. There is one per screen where possible.
+  - **Secondary** is white with a gray outline. **Plain** is text only. **Danger** is red text.
+- **Filter buttons (`.segmented`)**
+  - A gray track; the selected option is a white pill with a soft shadow.
 - **Badges**
-  - Archivo with 6 px corners.
-  - "Sample" badges have a dashed charcoal border and uppercase text, so they're never mistaken for real data.
+  - 13 px, medium weight, sentence case, on a soft tint.
+  - "Sample" badges have a dashed gray outline, so they are never mistaken for real data.
 - **Banners**
-  - A tinted panel with a 5 px left bar and an icon. Text color comes from the tone.
+  - A soft tinted panel with an icon. The text color comes from the tone (amber, red, blue or green).
 - **Save status (`.sync-pill`)**
   - Always an icon plus words: "Saved", "Offline · 3 to sync", "Sync problem".
-  - **Offline** is a honey fill with charcoal text. **A problem** is a red fill with white text.
+  - **Offline** sits on an amber tint. **A problem** sits on a red tint.
 - **Keypad (`.keypad`)**
-  - Paper keys like a register, with Plex Mono digits.
-  - "Save & next" is pine.
+  - White keys with a thin outline. "Save & next" is the black primary button.
+  - The line being entered gets a 2 px dark outline.
 - **Sheets (pop-ups from the bottom)**
-  - Cream, with a wood rail on top (a full wood frame on a computer).
-  - The title is in Archivo.
+  - White, with rounded top corners and a soft shadow.
 - **Toasts**
-  - Charcoal with cream text and a honey edge. Errors are red with white text.
+  - Near-black with white text. Errors are red with white text.
 - **Empty states (`.empty`)**
-  - White subway tile, with a small framed menu board holding a line icon.
+  - A line icon in a light gray circle, a short title and one line of help.
 - **Sign-in screens (`.auth`)**
-  - White subway tile with a wood counter edge along the bottom, and a paper card with the logo.
+  - The plain page color, the logo, a title and a white card. No decoration.
 - **Owner summary (print)**
-  - Black ink on white, with the logo, Archivo headings and Plex Mono numbers. It must fit one letter page; the e2e test checks this.
+  - Black ink on white, with the logo. It must fit one letter page; the e2e test checks this.
 
 ## Icons
 
-- Line icons from `lucide-react`, one stroke weight, sized 18–22 px in rows and tabs.
+- Line icons from `lucide-react`, one stroke weight, 20 px in rows, 22 px in tabs.
 - **No emoji anywhere**, including the staff guide.
 
 ## Rules
 
 1. **Status is never color alone.** Every status has a word or an icon: "Done" with a check, "To count", "Counted twice", "Offline · 3 to sync", "Important", "Sample".
-2. **Honey and wood are never text or thin lines on light backgrounds.** Use them as fills with charcoal on top, or as decoration on charcoal.
-3. **Keep decoration out of the counting screens.** Tile, wood counters and framed boards belong only on sign-in and empty states.
-4. **Nothing smaller than 48 px to tap, and no shrinking text for looks.**
-5. **Numbers go in Plex Mono.** That covers quantities, money, percents and item codes.
-6. **One accent.** Honey means "active" or "done", and nothing else.
-7. **Words:** short, plain and friendly, in kitchen words people already use: "count", "area", "shelf", "case", "Save", "Mark … done", "To count". No tech or office jargon.
-8. **Fast and offline:**
-   - The fonts and logo are stored on the phone with the app (the service worker precaches them).
-   - The fonts are 172 KB in total, and the logo is 11 KB.
+2. **Color means something or it isn’t there.** Black for actions, green for done, amber for attention, red for problems, blue for information. No decorative color.
+3. **One typeface, sentence case.** No uppercase labels, no letter-spaced capitals, no monospace.
+4. **No themed decoration.** No frames, patterns, textures, accent bars or tinted icon squares. The logo is the only brand mark.
+5. **Nothing smaller than 48 px to tap, and no shrinking text for looks.**
+6. **Words:** short, plain and friendly, in kitchen words people already use: "count", "area", "shelf", "case", "Save", "Mark … done", "To count". No tech or office jargon.
+7. **Fast and offline:** the font (48 KB) and the logo (11 KB) are stored on the phone with the app (the service worker precaches them).
 
 ## Screenshots
 

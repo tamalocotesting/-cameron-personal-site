@@ -27,7 +27,7 @@ export function TopBar({ title, backTo, backLabel = 'Back', left, right }: { tit
           ) : (
             left ?? (
               <a className="topbar-logo hide-desktop" href="#/" aria-label="Home">
-                <img src={LOGO_SRC} alt={LOGO_ALT} width={42} height={42} />
+                <img src={LOGO_SRC} alt={LOGO_ALT} width={36} height={36} />
               </a>
             )
           )}
@@ -384,19 +384,19 @@ export function Ring({ value, size = 40, stroke = 5 }: { value: number; size?: n
   const done = v >= 1;
   return (
     <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill={done ? 'var(--honey)' : 'none'} stroke={done ? 'var(--honey)' : 'var(--bg-fill-2)'} strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill={done ? 'var(--green)' : 'none'} stroke={done ? 'var(--green)' : 'var(--bg-fill-2)'} strokeWidth={stroke} />
       <circle
         cx={size / 2}
         cy={size / 2}
         r={r}
         fill="none"
-        stroke={done ? 'var(--honey)' : 'var(--accent)'}
+        stroke={done ? 'var(--green)' : 'var(--label)'}
         strokeWidth={stroke}
         strokeDasharray={`${c * v} ${c}`}
         strokeLinecap="round"
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
       />
-      {done ? <path d={`M${size * 0.32} ${size * 0.52} l${size * 0.12} ${size * 0.12} l${size * 0.24} -${size * 0.26}`} fill="none" stroke="var(--charcoal)" strokeWidth={stroke * 0.7} strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {done ? <path d={`M${size * 0.32} ${size * 0.52} l${size * 0.12} ${size * 0.12} l${size * 0.24} -${size * 0.26}`} fill="none" stroke="var(--on-color)" strokeWidth={stroke * 0.7} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </svg>
   );
 }

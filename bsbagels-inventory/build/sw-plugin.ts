@@ -12,11 +12,7 @@ import type { Plugin } from 'vite';
 const PUBLIC_FILES = [
   '/favicon-32.png',
   '/brand/logo.jpg',
-  '/fonts/archivo-latin-var.woff2',
-  '/fonts/dm-sans-latin-var.woff2',
-  '/fonts/ibm-plex-mono-latin-400.woff2',
-  '/fonts/ibm-plex-mono-latin-500.woff2',
-  '/fonts/ibm-plex-mono-latin-600.woff2',
+  '/fonts/inter-latin-var.woff2',
 ];
 
 export function serviceWorker(): Plugin {

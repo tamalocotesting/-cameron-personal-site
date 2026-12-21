@@ -71,7 +71,7 @@ function Gate({ auth, status, offline }: { auth: ReturnType<typeof useAuth>; sta
     return (
       <div className="auth">
         <div className="auth-box center">
-          <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={128} height={128} />
+          <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={96} height={96} />
           <p className="muted">{offline ? 'No signal. Hop on Wi-Fi or data to sign in.' : 'Loading…'}</p>
         </div>
       </div>
@@ -166,7 +166,7 @@ function Main() {
           <nav className="sidebar no-print" aria-label="Main">
             <a className="side-brand" href="#/" aria-label="Home">
               <span className="side-logo">
-                <img src={LOGO_SRC} alt={LOGO_ALT} width={64} height={64} />
+                <img src={LOGO_SRC} alt={LOGO_ALT} width={40} height={40} />
               </span>
               <span className="side-title">Kitchen Inventory</span>
             </a>
@@ -248,8 +248,10 @@ export function SyncPill() {
   return (
     <>
       <button className={`sync-pill ${cls}`} onClick={() => setOpen(true)} aria-label={`Sync status: ${text}`}>
-        {icon}
-        {text}
+        <span className="pill-in">
+          {icon}
+          {text}
+        </span>
       </button>
       <Sheet open={open} title="Sync" onClose={() => setOpen(false)}>
         <div className="card">

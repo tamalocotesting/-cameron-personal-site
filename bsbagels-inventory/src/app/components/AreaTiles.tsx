@@ -1,7 +1,7 @@
-// Storage areas as little black menu boards in light-wood frames.
-// Status is always a word (and an icon when done), never color alone.
+// Storage areas as a grid of cards: name, how many are counted, and a status in words.
+// Status is always a word (with a check when done), never color alone.
 
-import { Check, Users } from 'lucide-react';
+import { CheckCircle2, Users } from 'lucide-react';
 import type { AreaProgress } from '../lib/logic';
 
 export interface AreaTileInfo {
@@ -29,17 +29,16 @@ export function AreaTiles({ tiles }: { tiles: AreaTileInfo[] }) {
         const body = (
           <>
             <span className="t-name">{p.area.name}</span>
-            <span className={`t-status ${st.done ? 'done' : ''}`}>
-              {st.done ? <Check size={15} strokeWidth={3} aria-hidden="true" /> : null}
-              {st.word}
-            </span>
             <span className="t-count">
-              {p.counted}
-              <small> / {p.total}</small>
+              <b>{p.counted}</b> / {p.total}
               <span className="sr-only"> counted</span>
             </span>
             <span className="t-bar" aria-hidden="true">
               <i style={{ width: `${share * 100}%` }} />
+            </span>
+            <span className={`t-status ${st.done ? 'done' : ''}`}>
+              {st.done ? <CheckCircle2 size={16} aria-hidden="true" /> : null}
+              {st.word}
             </span>
             {who ? (
               <span className="t-who">
@@ -48,12 +47,13 @@ export function AreaTiles({ tiles }: { tiles: AreaTileInfo[] }) {
             ) : null}
           </>
         );
+        const cls = `area-tile ${st.done ? 'done' : ''}`;
         return href ? (
-          <a key={p.area.id} className="area-tile" href={href}>
+          <a key={p.area.id} className={cls} href={href}>
             {body}
           </a>
         ) : (
-          <div key={p.area.id} className="area-tile">
+          <div key={p.area.id} className={cls}>
             {body}
           </div>
         );

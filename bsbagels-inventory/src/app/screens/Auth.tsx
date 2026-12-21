@@ -58,7 +58,7 @@ export function SetupScreen({ configured }: { configured: boolean }) {
     return (
       <div className="auth">
         <div className="auth-box">
-          <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={128} height={128} />
+          <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={96} height={96} />
           <h1>Kitchen Inventory</h1>
           <p className="lead">
             Invoices every week. Counts at <span className="nowrap">month-end</span>.
@@ -162,7 +162,7 @@ export function RegisterScreen() {
   return (
     <div className="auth">
       <div className="auth-box">
-        <img className="auth-logo small" src={LOGO_SRC} alt={LOGO_ALT} width={84} height={84} />
+        <img className="auth-logo small" src={LOGO_SRC} alt={LOGO_ALT} width={72} height={72} />
         <h1>Add this phone</h1>
         <p className="lead">Ask a manager for the phone setup code. You only do this once.</p>
         <Group>
@@ -272,7 +272,7 @@ export function SignInScreen() {
   return (
     <div className="auth">
       <div className="auth-box">
-        <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={128} height={128} />
+        <img className="auth-logo" src={LOGO_SRC} alt={LOGO_ALT} width={96} height={96} />
         <h1>{info?.location?.name ?? 'Kitchen Inventory'}</h1>
         <p className="lead">Who’s using this phone?</p>
         {error ? (
@@ -287,7 +287,7 @@ export function SignInScreen() {
           <Group>
             {info.staff.map((s) => (
               <button key={s.id} className="row" onClick={() => setWho(s)}>
-                <span className="row-icon" style={{ color: s.role === 'manager' ? 'var(--accent)' : s.role === 'owner' ? 'var(--violet)' : 'var(--blue)' }}>
+                <span className="row-icon">
                   <UserRound size={18} />
                 </span>
                 <span className="row-main">

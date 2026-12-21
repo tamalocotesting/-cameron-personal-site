@@ -125,7 +125,7 @@ function SettingsHome() {
           <Group title="Data">
             <Row icon={<DatabaseBackup size={18} />} title="Backup & restore" sub="Download everything in one file" href="/settings/backup" />
             <Row icon={<HistoryIcon size={18} />} title="Change log" sub="Who changed what, and when" href="/settings/audit" />
-            {mgr && data.hasSample ? <Row icon={<FlaskConical size={18} />} iconColor="var(--violet)" title="Remove sample data" sub="Clear the placeholders before real use" href="/settings/data" /> : null}
+            {mgr && data.hasSample ? <Row icon={<FlaskConical size={18} />} title="Remove sample data" sub="Clear the placeholders before real use" href="/settings/data" /> : null}
           </Group>
         ) : null}
         {role === 'counter' && data.locations.length > 1 ? (
@@ -254,7 +254,7 @@ function StaffSettings() {
             <Row
               key={s.id}
               icon={<UserRound size={18} />}
-              iconColor={!s.active ? 'var(--label-3)' : s.role === 'manager' ? 'var(--accent)' : s.role === 'owner' ? 'var(--violet)' : 'var(--blue)'}
+              iconColor={!s.active ? 'var(--label-3)' : undefined}
               title={
                 <>
                   {s.name} {s.sample ? <Badge tone="sample">Sample</Badge> : null} {!s.active ? <Badge>Inactive</Badge> : null} {p?.locked ? <Badge tone="red">Locked out</Badge> : null}

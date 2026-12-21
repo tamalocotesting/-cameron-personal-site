@@ -52,8 +52,8 @@ e2e/          browser click-throughs at phone and desktop sizes
 docs/         deploy and backup guides
 public/brand/ the shop's logo (used as-is); run `node scripts/make-icons.mjs`
               after replacing it to remake the home-screen icons and favicon
-public/fonts/ Archivo, DM Sans and IBM Plex Mono, stored in the app so they
-              work offline (free fonts; licenses in the same folder)
+public/fonts/ Inter, stored in the app so it works offline
+              (a free font; the license is in the same folder)
 design-review/ the design system and before/after screenshots
 ```
 

@@ -32,16 +32,17 @@ const cell = (f) =>
     : `<figure><img src="${src(what, f)}"><figcaption><b>${label(f)}</b></figcaption></figure>`;
 
 const html = `<!doctype html><html><head><style>
-  body { margin:0; padding:36px; background:${dark ? '#0f0e0c' : '#e9e2d2'}; color:${dark ? '#f3ecdc' : '#181613'}; font:15px/1.3 system-ui, sans-serif; }
-  h1 { margin:0 0 24px; font-size:26px; }
+  body { margin:0; padding:36px; background:${dark ? '#2a2a28' : '#e4e2de'}; color:${dark ? '#f4f4f2' : '#171717'}; font:15px/1.3 system-ui, sans-serif; }
+  h1 { margin:0 0 24px; font-size:26px; font-weight:600; letter-spacing:-0.02em; }
   .grid { display:grid; grid-template-columns:repeat(${compare ? 4 : cols}, ${compare ? 420 : 210}px); gap:28px 22px; }
   figure { margin:0; }
-  img { width:${compare ? 200 : 210}px; display:block; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+  img { width:${compare ? 200 : 210}px; display:block; border-radius:14px; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.12); }
   .pair { display:flex; gap:12px; }
-  .none { width:200px; height:433px; border:2px dashed #8a8170; border-radius:14px; display:grid; place-items:center; }
+  .none { width:200px; height:433px; border:2px dashed #8a847c; border-radius:14px; display:grid; place-items:center; }
   figcaption { margin-top:8px; display:flex; justify-content:space-between; gap:8px; font-size:14px; }
   figcaption span { opacity:.7; }
-  figcaption b { flex:1; text-align:center; text-transform:capitalize; }
+  figcaption b { flex:1; text-align:center; font-weight:600; }
+  figcaption b::first-letter { text-transform:uppercase; }
 </style></head><body>
 <h1>B’s Bagels Kitchen Inventory — ${compare ? `before → after (${mode})` : `${what} (${mode})`}</h1>
 <div class="grid">${names.map(cell).join('')}</div></body></html>`;
